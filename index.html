@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Estoque Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f2ef;
+  --surface:#ffffff;
+  --surface2:#f9f8f6;
+  --border:#e8e5e0;
+  --border-light:#f0eee9;
+  --text-primary:#1a1916;
+  --text-secondary:#6b6760;
+  --text-muted:#aaa89f;
+  --accent:#2d5a3d;
+  --accent-light:#e8f0eb;
+  --accent-soft:#c8dace;
+  --danger:#8b2b2b;
+  --danger-bg:#f5e8e8;
+  --danger-border:#e8c4c4;
+  --warn:#7a5c1e;
+  --warn-bg:#fdf3e3;
+  --info:#1e4a7a;
+  --info-bg:#e8f0f8;
+  --card-default:#3d3c38;
+  --card-danger:#6b2929;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.06);
+  --shadow-md:0 4px 20px rgba(0,0,0,.09);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:20px;
+}
+html,body{height:100%;background:#e8e6e1}
+body{font-family:'Sora',sans-serif;font-size:15px;color:var(--text-primary)}
+
+/* LAYOUT */
+.screen{background:var(--bg);min-height:100dvh;max-width:430px;margin:0 auto;position:relative;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 12px;background:var(--bg);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border-light)}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.topbar-title{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--text-primary)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;touch-action:manipulation}
+.plus-btn{background:var(--text-primary)}
+.plus-btn:hover,.plus-btn:active{background:#3a3a36}
+.plus-btn.open{transform:rotate(45deg);background:#3a3a36}
+.withdraw-btn{background:var(--accent)}
+.withdraw-btn:hover,.withdraw-btn:active{background:#1f4230}
+.withdraw-btn.open{background:#1f4230}
+.menu-btn{background:var(--surface);border:1px solid var(--border);flex-direction:column;gap:4px}
+.menu-btn:hover,.menu-btn:active{background:var(--surface2)}
+.menu-btn span{display:block;width:14px;height:1.5px;background:var(--text-secondary);border-radius:2px}
+
+/* DROPDOWN */
+.dropdown{position:absolute;top:68px;right:12px;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);border:1px solid var(--border);overflow:hidden;z-index:100;display:none;min-width:230px;animation:slideDown .2s cubic-bezier(.22,1,.36,1)}
+.dropdown.open{display:block}
+.dropdown-item{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;border-bottom:1px solid var(--border-light);transition:background .12s;touch-action:manipulation}
+.dropdown-item:last-child{border-bottom:none}
+.dropdown-item:active{background:var(--surface2)}
+.dropdown-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dropdown-text{font-size:13px;font-weight:500;color:var(--text-primary)}
+.dropdown-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* PANELS */
+.panel{display:none;flex:1}.panel.active{display:block;animation:fadeIn .2s ease}
+
+/* DASHBOARD */
+.dashboard{padding:16px 16px 0}
+.dash-title{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dash-card{background:var(--surface);border-radius:var(--r-md);padding:14px 16px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.dash-card.full{grid-column:1/-1}
+.dash-card.accent-bg{background:var(--accent);border-color:transparent}
+.dash-card.warn-bg{background:var(--warn-bg);border-color:var(--danger-border)}
+.dash-value{font-size:28px;font-weight:600;color:var(--text-primary);line-height:1;margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.dash-card.accent-bg .dash-value{color:#fff}
+.dash-card.accent-bg .dash-label{color:rgba(255,255,255,.7)}
+.dash-card.warn-bg .dash-value{color:var(--danger)}
+.dash-card.warn-bg .dash-label{color:var(--danger)}
+.dash-label{font-size:11px;color:var(--text-muted);letter-spacing:.02em}
+.dash-sub{font-size:10px;color:var(--text-muted);margin-top:6px}
+.dash-divider{height:1px;background:var(--border-light);margin:4px 0 8px}
+
+/* SEARCH BAR */
+.search-bar{padding:10px 16px;position:relative}
+.search-input{width:100%;padding:10px 12px 10px 38px;border:1px solid var(--border);border-radius:var(--r-md);font-family:'Sora',sans-serif;font-size:14px;color:var(--text-primary);background:var(--surface);outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--accent)}
+.search-icon{position:absolute;left:28px;top:50%;transform:translateY(-50%);pointer-events:none}
+
+/* FORMS */
+.action-forms{padding:0 16px}
+.add-form,.withdraw-form{background:var(--surface);border-radius:var(--r-lg);padding:18px;display:none;animation:slideDown .25s cubic-bezier(.22,1,.36,1);border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:12px}
+.add-form.open,.withdraw-form.open{display:block}
+.withdraw-form{border-left:3px solid var(--accent)}
+.form-section-title{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.form-field{margin-bottom:12px}
+.form-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;display:block}
+.form-input,.form-select{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:14px;color:var(--text-primary);background:var(--surface2);-webkit-appearance:none;outline:none;transition:border-color .15s}
+.form-input:focus,.form-select:focus{border-color:var(--accent);background:#fff}
+.form-input.mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save-btn{width:100%;padding:12px;background:var(--text-primary);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px;transition:background .15s;touch-action:manipulation;letter-spacing:.01em}
+.save-btn:active{background:#3a3a36}
+.withdraw-save-btn{background:var(--accent)}
+.withdraw-save-btn:active{background:#1f4230}
+.qr-hint{font-size:10px;color:var(--text-muted);margin-top:5px;letter-spacing:.02em;display:block}
+/* FLAMMABLE WARNING */
+.flam-warning{display:none;background:#fff8e6;border:1px solid #f0a820;border-radius:var(--r-sm);padding:12px 14px;margin-bottom:12px;animation:slideDown .2s cubic-bezier(.22,1,.36,1)}
+.flam-warning.show{display:block}
+.flam-warning-title{font-size:12px;font-weight:600;color:#7a5c1e;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.flam-warning-list{font-size:11px;color:#7a5c1e;line-height:1.7;padding-left:14px}
+
+/* FILTER CHIPS */
+.filter-row{display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.chip{padding:6px 13px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:.02em;cursor:pointer;white-space:nowrap;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);transition:all .15s;touch-action:manipulation;flex-shrink:0}
+.chip.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary)}
+
+/* PRODUCT LIST */
+.list{padding:0 16px;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.card{background:var(--card-default);border-radius:var(--r-lg);padding:16px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s;animation:fadeUp .35s cubic-bezier(.22,1,.36,1) both;touch-action:manipulation;box-shadow:var(--shadow-sm)}
+.card:active{transform:scale(.98)}
+.card.danger{background:var(--card-danger)}
+.card-cat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-cat{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.cat-badge{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);border-radius:5px;padding:3px 8px}
+.card-row{display:flex;align-items:center;gap:12px}
+.card-code{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:300;color:#fff;letter-spacing:-.02em;line-height:1}
+.card-shelf{font-size:11px;color:rgba(255,255,255,.65)}
+.card-name{font-size:13px;font-weight:500;color:rgba(255,255,255,.9);margin-top:2px}
+.card-qty-badge{font-size:10px;color:rgba(255,255,255,.6);background:rgba(0,0,0,.18);border-radius:5px;padding:3px 8px;margin-top:6px;display:inline-block}
+.card-qty-badge.low{background:rgba(231,76,60,.3);color:#fdd}
+.qr{width:46px;height:46px;flex-shrink:0}
+
+/* DETAIL */
+.detail-wrap{display:none;padding:0 0 10px;animation:slideDown .3s cubic-bezier(.22,1,.36,1)}
+.detail-wrap.open{display:block}
+.detail-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.detail-header{background:var(--card-default);padding:20px}
+.detail-header.danger{background:var(--card-danger)}
+.detail-code{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:300;color:#fff;letter-spacing:-.03em;line-height:1;margin-bottom:4px}
+.detail-name{font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.04em;text-transform:uppercase}
+.detail-body{padding:16px 20px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);gap:8px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);flex-shrink:0}
+.detail-value{font-size:14px;font-weight:500;color:var(--text-primary);text-align:right;word-break:break-all}
+.detail-value.danger{color:var(--danger)}
+.detail-actions{padding:0 20px 16px;display:flex;gap:8px}
+.detail-action-btn{flex:1;padding:10px;border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-remove{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+.btn-remove:active{background:#e8c4c4}
+.btn-edit{background:var(--accent-light);color:var(--accent);border:1px solid var(--accent-soft)}
+.btn-edit:active{background:var(--accent-soft)}
+.close-btn{display:block;width:100%;padding:12px;text-align:center;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;border:none;background:none;font-family:'Sora',sans-serif;border-top:1px solid var(--border-light)}
+
+/* WITHDRAW LOG */
+.withdraw-log-wrap{padding:0 16px 16px}
+.section-title{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);padding:4px 0 10px}
+.withdraw-entry{background:var(--surface);border-radius:var(--r-md);padding:13px 15px;display:flex;align-items:center;gap:12px;animation:fadeUp .3s cubic-bezier(.22,1,.36,1) both;border:1px solid var(--border);margin-bottom:8px}
+.we-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.we-code{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:300;color:var(--text-primary);min-width:50px}
+.we-info{flex:1}
+.we-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.we-qty{font-size:11px;color:var(--text-muted);margin-top:2px}
+.we-time{font-size:11px;color:var(--text-muted);text-align:right;flex-shrink:0}
+
+/* TIPS */
+.tips-wrap{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.tip-section-title{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);padding:4px 0 4px;margin-top:4px}
+.tip-card{background:var(--surface);border-radius:var(--r-md);overflow:hidden;animation:fadeUp .35s cubic-bezier(.22,1,.36,1) both;cursor:pointer;touch-action:manipulation;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.tip-header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.tip-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tip-head-text{flex:1;min-width:0}
+.tip-title{font-size:13px;font-weight:500;color:var(--text-primary)}
+.tip-tag{font-size:10px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tip-arrow{color:var(--text-muted);transition:transform .2s;flex-shrink:0}
+.tip-arrow.open{transform:rotate(90deg)}
+.tip-body{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1)}
+.tip-body.open{max-height:500px}
+.tip-body-inner{padding:0 16px 16px;border-top:1px solid var(--border-light)}
+.tip-desc{font-size:13px;color:var(--text-secondary);line-height:1.65;padding-top:12px}
+.tip-norm{display:inline-block;font-size:10px;font-weight:500;color:var(--text-secondary);background:var(--surface2);border-radius:6px;padding:3px 8px;margin-top:10px;margin-right:4px;letter-spacing:.04em;border:1px solid var(--border)}
+.tip-severity{display:inline-block;font-size:10px;font-weight:500;border-radius:6px;padding:3px 8px;margin-top:10px;margin-left:2px;letter-spacing:.04em}
+.sev-high{background:var(--danger-bg);color:var(--danger)}
+.sev-med{background:var(--warn-bg);color:var(--warn)}
+.sev-low{background:var(--accent-light);color:var(--accent)}
+
+/* BOTTOM NAV */
+.bottombar{display:flex;justify-content:space-around;padding:10px 16px 16px;border-top:1px solid var(--border);background:var(--bg);position:sticky;bottom:0}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:6px 16px;border-radius:12px;transition:background .15s;touch-action:manipulation}
+.nav-btn.active{background:var(--surface)}
+.nav-label{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.04em}
+.nav-btn.active .nav-label{color:var(--text-primary)}
+.nav-btn.active svg{stroke:var(--accent)}
+
+/* MODAL CONFIRM */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px 20px 32px;width:100%;max-width:430px;box-shadow:var(--shadow-lg);animation:slideUp .25s cubic-bezier(.22,1,.36,1)}
+.modal-title{font-size:16px;font-weight:600;color:var(--text-primary);margin-bottom:8px}
+.modal-text{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px}
+.modal-product{font-weight:600;color:var(--text-primary)}
+.modal-actions{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:12px;background:var(--surface2);color:var(--text-secondary);border:1px solid var(--border);border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
+.modal-confirm{flex:1;padding:12px;background:var(--danger);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
+
+/* EXPORT MODAL */
+.export-modal{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:24px 20px 32px;width:100%;max-width:430px}
+.export-options{display:flex;gap:10px;margin-top:16px}
+.export-btn{flex:1;padding:16px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;font-family:'Sora',sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all .15s}
+.export-btn:hover{background:var(--accent-light);border-color:var(--accent-soft)}
+.export-btn-label{font-size:13px;font-weight:500;color:var(--text-primary)}
+.export-btn-sub{font-size:10px;color:var(--text-muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text-primary);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;opacity:0;transition:all .3s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:999;white-space:nowrap;box-shadow:var(--shadow-md)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--accent)}
+.toast.error{background:var(--danger)}
+
+/* PANEL SCROLL */
+.panel-scroll{overflow-y:auto;flex:1;padding-top:4px;padding-bottom:16px}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.empty-icon{margin-bottom:12px;opacity:.4}
+.empty-title{font-size:14px;font-weight:500;color:var(--text-secondary);margin-bottom:4px}
+.empty-sub{font-size:12px;color:var(--text-muted)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white"/>
+          <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity=".6"/>
+          <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity=".6"/>
+          <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white"/>
+        </svg>
+      </div>
+      <span class="topbar-title" id="page-title">Estoque</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn plus-btn" id="plus-btn" onclick="toggleAdd()" aria-label="Adicionar produto" style="display:flex">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="7" y1="1" x2="7" y2="13" stroke="white" stroke-width="1.8" stroke-linecap="round"/><line x1="1" y1="7" x2="13" y2="7" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn withdraw-btn" id="withdraw-btn" onclick="toggleWithdraw()" aria-label="Registrar retirada" style="display:flex">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v9M4 7l3.5 3.5L11 7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h11" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" onclick="toggleMenu()" aria-label="Mais opções">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="3" cy="3" r="1.2" fill="var(--text-secondary)"/><circle cx="7" cy="3" r="1.2" fill="var(--text-secondary)"/><circle cx="11" cy="3" r="1.2" fill="var(--text-secondary)"/><circle cx="3" cy="7" r="1.2" fill="var(--text-secondary)"/><circle cx="7" cy="7" r="1.2" fill="var(--text-secondary)"/><circle cx="11" cy="7" r="1.2" fill="var(--text-secondary)"/><circle cx="3" cy="11" r="1.2" fill="var(--text-secondary)"/><circle cx="7" cy="11" r="1.2" fill="var(--text-secondary)"/><circle cx="11" cy="11" r="1.2" fill="var(--text-secondary)"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- DROPDOWN -->
+  <div class="dropdown" id="dropdown">
+    <div class="dropdown-item" onclick="gotoPanel('estoque')">
+      <div class="dropdown-icon" style="background:var(--surface2)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      </div>
+      <div><div class="dropdown-text">Estoque</div><div class="dropdown-sub">lista de produtos</div></div>
+    </div>
+    <div class="dropdown-item" onclick="gotoPanel('descarte')">
+      <div class="dropdown-icon" style="background:#e8f5ef">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      </div>
+      <div><div class="dropdown-text">Descarte</div><div class="dropdown-sub">descarte correto e seguro</div></div>
+    </div>
+    <div class="dropdown-item" onclick="gotoPanel('seguranca')">
+      <div class="dropdown-icon" style="background:#fce8e4">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div><div class="dropdown-text">Segurança</div><div class="dropdown-sub">manuseio e boas práticas</div></div>
+    </div>
+    <div class="dropdown-item" onclick="gotoPanel('graficos')">
+      <div class="dropdown-icon" style="background:#eef4fb">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <div><div class="dropdown-text">Gráficos</div><div class="dropdown-sub">análise visual do estoque</div></div>
+    </div>
+    <div class="dropdown-item" onclick="gotoPanel('layout')">
+      <div class="dropdown-icon" style="background:#f0eef8">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5a3d8b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      </div>
+      <div><div class="dropdown-text">Layout do Almoxarifado</div><div class="dropdown-sub">mapa de prateleiras</div></div>
+    </div>
+    <div class="dropdown-item" onclick="openExportModal()">
+      <div class="dropdown-icon" style="background:var(--info-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <div><div class="dropdown-text">Exportar Dados</div><div class="dropdown-sub">CSV ou PDF</div></div>
+    </div>
+  </div>
+
+  <!-- ESTOQUE PANEL -->
+  <div id="panel-estoque" class="panel active">
+    <div class="panel-scroll">
+
+      <!-- DASHBOARD -->
+      <div class="dashboard">
+        <div class="dash-title">Visão Geral</div>
+        <div class="dash-grid" id="dashboard-grid">
+          <!-- preenchido via JS -->
+        </div>
+        <div class="dash-divider"></div>
+      </div>
+
+      <!-- FORMS -->
+      <div class="action-forms">
+        <!-- ADICIONAR -->
+        <div class="add-form" id="add-form">
+          <div class="form-section-title">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="7" y1="1" x2="7" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Novo Produto
+          </div>
+          <div class="form-row2">
+            <div class="form-field"><label class="form-label">Código <span style="font-size:9px;color:var(--text-muted);font-weight:400;letter-spacing:0;text-transform:none">(gerado auto)</span></label><input class="form-input mono" id="f-code" placeholder="AA00" maxlength="4" autocomplete="off" readonly style="background:var(--surface2);color:var(--text-secondary);cursor:default"/></div>
+            <div class="form-field"><label class="form-label">Prateleira</label>
+              <select class="form-select" id="f-shelf">
+                <option value="">Selecione…</option>
+                <option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option><option value="A4">A4</option>
+                <option value="B1">B1</option><option value="B2">B2</option><option value="B3">B3</option><option value="B4">B4</option>
+                <option value="C1">C1</option><option value="C2">C2</option><option value="C3">C3</option><option value="C4">C4</option>
+                <option value="D1">D1</option><option value="D2">D2</option><option value="D3">D3</option><option value="D4">D4</option>
+                <option value="FLAM">FLAM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field"><label class="form-label">Nome do Produto</label><input class="form-input" id="f-name" placeholder="ex: Thinner Solvente" autocomplete="off"/></div>
+          <div class="form-row2">
+            <div class="form-field"><label class="form-label">Categoria</label>
+              <select class="form-select" id="f-type" onchange="onCatChange(this)">
+                <option value="Químicos">Químicos</option>
+                <option value="Alimentício">Alimentício</option>
+                <option value="Inflamável">Inflamável</option>
+                <option value="Embalagem">Embalagem</option>
+                <option value="Ferramentas">Ferramentas</option>
+                <option value="Estoque">Estoque</option>
+                <option value="Equipamento">Equipamento</option>
+              </select>
+            </div>
+            <div class="form-field"><label class="form-label">Validade (opcional)</label><input class="form-input" id="f-expiry" type="date" autocomplete="off"/></div>
+          </div>
+          <!-- Aviso Inflamável -->
+          <div class="flam-warning" id="flam-warning">
+            <div class="flam-warning-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b07d1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Atenção — Produto Inflamável (NR-20)
+            </div>
+            <ul class="flam-warning-list">
+              <li>Armazene afastado de fontes de calor e faíscas</li>
+              <li>Local deve ter ventilação adequada e extintor PQS/CO₂</li>
+              <li>Use EPI: luvas de nitrila, óculos e avental resistente</li>
+              <li>Não armazene junto a oxidantes ou ácidos</li>
+              <li>Mantenha a FISPQ do produto acessível</li>
+              <li>Sinalize a área com pictograma GHS de inflamável</li>
+            </ul>
+          </div>
+          <div class="form-row2">
+            <div class="form-field"><label class="form-label">Quantidade</label><input class="form-input" id="f-qty" placeholder="ex: 10" type="number" min="0" autocomplete="off"/></div>
+            <div class="form-field"><label class="form-label">Unidade</label><input class="form-input" id="f-unit" placeholder="un, L, kg" autocomplete="off"/></div>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Estoque mínimo</label>
+            <input class="form-input" id="f-minqty" placeholder="ex: 3 (alerta de estoque baixo)" type="number" min="0" autocomplete="off"/>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Código QR <span style="color:var(--danger)">*</span></label>
+            <input class="form-input mono" id="f-qr" placeholder="ex: PRD-2024-KJ19-A1" autocomplete="off"/>
+            <div class="qr-hint">Código que está na etiqueta</div>
+          </div>
+          <button class="save-btn" onclick="saveProduct()">Salvar Produto</button>
+        </div>
+
+        <!-- RETIRADA -->
+        <div class="withdraw-form" id="withdraw-form">
+          <div class="form-section-title" style="color:var(--accent)">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v9M4 7l3.5 3.5L11 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Registrar Retirada
+          </div>
+          <div class="form-row2">
+            <div class="form-field"><label class="form-label">Código do Produto</label><input class="form-input mono" id="w-code" placeholder="ex: KJ19" maxlength="6" autocomplete="off"/></div>
+            <div class="form-field"><label class="form-label">Quantidade</label><input class="form-input" id="w-qty" placeholder="ex: 2" type="number" min="1" autocomplete="off"/></div>
+          </div>
+          <div class="form-field"><label class="form-label">Responsável (opcional)</label><input class="form-input" id="w-person" placeholder="ex: João Silva" autocomplete="off"/></div>
+          <button class="save-btn withdraw-save-btn" onclick="saveWithdraw()">Confirmar Retirada</button>
+        </div>
+      </div>
+
+      <!-- BUSCA + FILTROS -->
+      <div class="search-bar">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="search-input" placeholder="Buscar produto, código ou prateleira…" oninput="renderList()" autocomplete="off"/>
+      </div>
+      <div class="filter-row" id="filter-row">
+        <div class="chip active" data-cat="Todos" onclick="setFilter('Todos',this)">Todos</div>
+        <div class="chip" data-cat="Químicos" onclick="setFilter('Químicos',this)">Químicos</div>
+        <div class="chip" data-cat="Alimentício" onclick="setFilter('Alimentício',this)">Alimentício</div>
+        <div class="chip" data-cat="Inflamável" onclick="setFilter('Inflamável',this)">Inflamável</div>
+        <div class="chip" data-cat="Embalagem" onclick="setFilter('Embalagem',this)">Embalagem</div>
+        <div class="chip" data-cat="Ferramentas" onclick="setFilter('Ferramentas',this)">Ferramentas</div>
+        <div class="chip" data-cat="Estoque" onclick="setFilter('Estoque',this)">Estoque</div>
+        <div class="chip" data-cat="Equipamento" onclick="setFilter('Equipamento',this)">Equipamento</div>
+      </div>
+
+      <!-- LISTA DE PRODUTOS -->
+      <div class="list" id="product-list"></div>
+
+      <!-- LOG DE RETIRADAS -->
+      <div id="withdraw-log-section" style="display:none">
+        <div class="withdraw-log-wrap">
+          <div class="section-title">Retiradas Recentes</div>
+          <div id="withdraw-log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESCARTE PANEL -->
+  <div id="panel-descarte" class="panel">
+    <div class="panel-scroll">
+      <div class="tips-wrap" style="padding-top:12px">
+        <div class="tip-section-title">Eletrônicos</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--info-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Descarte de eletrônicos (e-lixo)</div><div class="tip-tag">impressoras · roteadores · monitores</div></div>
+            <div class="tip-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Eletrônicos contêm metais pesados como chumbo, mercúrio e cádmio. Nunca descarte no lixo comum — leve a pontos de coleta autorizados ou fabricantes participantes do sistema de logística reversa.<br><br>Empresas são obrigadas por lei a aceitar seus produtos de volta para descarte correto.</div>
+            <span class="tip-norm">Lei 12.305/2010 – PNRS</span>
+            <span class="tip-norm">ABNT NBR 16156</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:#f0f0e0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a7a20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="11" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><line x1="12" y1="12" x2="12" y2="14"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Baterias e pilhas</div><div class="tip-tag">componentes de equipamentos</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Baterias de lítio, chumbo-ácido e pilhas alcalinas devem ser descartadas em pontos de coleta específicos. Nunca perfure, incinere ou descarte no lixo comum. Risco de explosão e contaminação do solo e lençol freático.</div>
+            <span class="tip-norm">Resolução CONAMA 401/2008</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title">Químicos</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--danger-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5l-2 7h18l-2-7h-4"/><path d="M12 3v7"/><path d="M5 10c0 6 2 9 7 11 5-2 7-5 7-11"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Solventes e tintas (Thinner)</div><div class="tip-tag">inflamáveis e tóxicos</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Solventes como Thinner, aguarrás e acetona são resíduos Classe I (perigosos). Devem ser entregues a empresas licenciadas para tratamento de resíduos industriais. Nunca descarte na pia, vaso sanitário ou lixo comum — risco de incêndio e contaminação grave.</div>
+            <span class="tip-norm">ABNT NBR 10004</span>
+            <span class="tip-norm">NR-20 – Inflamáveis</span>
+            <span class="tip-severity sev-high">Crítico</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title">Embalagens</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--accent-light)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Embalagens recicláveis</div><div class="tip-tag">papelão · plástico · vidro</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Embalagens limpas e secas devem ser destinadas à coleta seletiva. Embalagens contaminadas com produtos químicos devem seguir o mesmo destino do resíduo que continham. Compacte caixas para reduzir volume e facilite o transporte.</div>
+            <span class="tip-norm">Lei 12.305/2010</span>
+            <span class="tip-severity sev-low">Recomendado</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Armazenamento</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--warn-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10"/><path d="M12 2a10 10 0 0 0-10 10c0 5.52 4.48 10 10 10"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Temperatura e umidade</div><div class="tip-tag">condições de armazenamento</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Eletrônicos devem ser armazenados entre 10°C e 35°C, com umidade relativa inferior a 80%. Variações bruscas causam condensação interna e danos permanentes. Produtos químicos sensíveis ao calor devem ter temperatura máxima indicada na FISPQ.</div>
+            <span class="tip-norm">ABNT NBR 5413</span>
+            <span class="tip-norm">NR-17</span>
+            <span class="tip-severity sev-med">Atenção</span>
+          </div></div>
+        </div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--surface2)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Empilhamento e peso nas prateleiras</div><div class="tip-tag">organização física do estoque</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Respeite a carga máxima das prateleiras. Itens mais pesados devem ficar nas prateleiras inferiores (entre 0,5m e 1,5m do chão) para reduzir o risco de queda e lesão. Nunca empilhe caixas frágeis sob caixas pesadas.</div>
+            <span class="tip-norm">NR-11 – Movimentação e Armazenagem</span>
+            <span class="tip-severity sev-med">Atenção</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Manuseio</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--danger-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">EPI obrigatório para produtos químicos</div><div class="tip-tag">luvas · óculos · avental</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Ao manusear solventes, tintas ou produtos com classificação de risco (GHS), é obrigatório o uso de luvas de nitrila, óculos de segurança e avental resistente a produtos químicos. Consulte a FISPQ do produto para o EPI específico.</div>
+            <span class="tip-norm">NR-6 – EPI</span>
+            <span class="tip-norm">GHS/ABNT NBR 14725</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Emergência</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--danger-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Extintores e rotas de fuga</div><div class="tip-tag">prevenção de incêndio</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Ambientes com produtos inflamáveis devem ter extintor de pó químico seco (PQS) ou CO₂ acessível, nunca obstruído. A distância máxima ao extintor é de 15 metros. Rotas de fuga devem ser sinalizadas e livres de obstáculos em todos os momentos.</div>
+            <span class="tip-norm">NR-23 – Proteção Contra Incêndios</span>
+            <span class="tip-norm">ABNT NBR 12693</span>
+            <span class="tip-severity sev-high">Crítico</span>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGURANÇA PANEL -->
+  <div id="panel-seguranca" class="panel">
+    <div class="panel-scroll">
+      <div class="tips-wrap" style="padding-top:12px">
+        <div class="tip-section-title">Elétrica</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:#fffbe8">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b07d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Aterramento de equipamentos elétricos</div><div class="tip-tag">impressoras · máquinas · roteadores</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Todos os equipamentos elétricos devem estar ligados a tomadas aterradas (3 pinos). O aterramento protege contra choques elétricos e descargas eletrostáticas, que podem danificar componentes sensíveis. Nunca use adaptadores em equipamentos de alta potência.</div>
+            <span class="tip-norm">NR-10 – Segurança Elétrica</span>
+            <span class="tip-norm">ABNT NBR 5410</span>
+            <span class="tip-severity sev-high">Crítico</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title">Químicos</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--danger-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6l3 3-3 3v6"/><path d="M6 8l-4 4 4 4"/><path d="M18 8l4 4-4 4"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Segregação de produtos incompatíveis</div><div class="tip-tag">químicos · inflamáveis · oxidantes</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Produtos químicos incompatíveis não podem ser armazenados juntos. Oxidantes e inflamáveis devem ficar em compartimentos separados. Ácidos e bases reagem violentamente em contato. Consulte a tabela de incompatibilidade química antes de organizar o estoque.</div>
+            <span class="tip-norm">NR-20</span>
+            <span class="tip-norm">ABNT NBR 14064</span>
+            <span class="tip-severity sev-high">Crítico</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title">Ergonomia</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--accent-light)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v8"/><path d="M8 11h8"/><path d="M8 19l4-4 4 4"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Levantamento de cargas</div><div class="tip-tag">ergonomia e prevenção de lesões</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">O limite seguro para levantamento manual é de 23 kg para adultos. Dobre os joelhos ao erguer caixas pesadas, mantenha a carga próxima ao corpo e nunca torça a coluna durante o movimento. Use carrinho ou transpalete para cargas acima do limite.</div>
+            <span class="tip-norm">NR-17 – Ergonomia</span>
+            <span class="tip-severity sev-med">Atenção</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Sinalização</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:#fffbe8">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b07d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Sinalização de áreas de risco</div><div class="tip-tag">etiquetas · placas · demarcação</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Áreas com produtos inflamáveis, químicos ou de acesso restrito devem ser sinalizadas com pictogramas GHS e placas padrão ABNT. Corredores de circulação devem ter demarcação com faixa amarela de no mínimo 60 cm. Saídas de emergência nunca podem ser bloqueadas.</div>
+            <span class="tip-norm">NR-26 – Sinalização de Segurança</span>
+            <span class="tip-norm">ABNT NBR 7195</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--info-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">FISPQ — Ficha de Informações de Segurança</div><div class="tip-tag">documentação obrigatória de produtos químicos</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Todo produto químico perigoso deve ter sua FISPQ disponível e acessível a todos os trabalhadores. A ficha contém informações sobre riscos, primeiros socorros, EPI necessário e procedimentos de emergência. A ausência da FISPQ caracteriza infração à legislação trabalhista.</div>
+            <span class="tip-norm">ABNT NBR 14725</span>
+            <span class="tip-norm">NR-26</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Ventilação</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--accent-light)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Ventilação em depósitos de inflamáveis</div><div class="tip-tag">exaustão · prevenção de vapores</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Locais com produtos inflamáveis e químicos voláteis precisam de ventilação suficiente para evitar acúmulo de vapores. A concentração não deve ultrapassar 25% do LIE (Limite Inferior de Explosividade). Instale exaustores próximos ao piso, pois vapores são mais densos que o ar.</div>
+            <span class="tip-norm">NR-20 – Líquidos Combustíveis e Inflamáveis</span>
+            <span class="tip-norm">ABNT NBR 17505</span>
+            <span class="tip-severity sev-high">Crítico</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Primeiros Socorros</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--danger-bg)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Kit de primeiros socorros no estoque</div><div class="tip-tag">emergências químicas · lavagem ocular</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">Todo ambiente com produtos químicos deve ter um kit de primeiros socorros acessível: soro fisiológico (lavagem ocular), curativo estéril, luvas descartáveis e carvão ativado. Em caso de contato com produto químico nos olhos, lave imediatamente com água corrente por no mínimo 15 minutos e busque atendimento médico.</div>
+            <span class="tip-norm">NR-7 – PCMSO</span>
+            <span class="tip-norm">NR-6 – EPI</span>
+            <span class="tip-severity sev-high">Obrigatório</span>
+          </div></div>
+        </div>
+        <div class="tip-section-title" style="margin-top:4px">Controle de Acesso</div>
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-header">
+            <div class="tip-icon" style="background:var(--surface2)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="tip-head-text"><div class="tip-title">Controle de acesso a produtos perigosos</div><div class="tip-tag">restrição · registro · rastreabilidade</div></div>
+            <div class="tip-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </div>
+          <div class="tip-body"><div class="tip-body-inner">
+            <div class="tip-desc">O acesso a produtos químicos perigosos, inflamáveis e corrosivos deve ser restrito a trabalhadores treinados e autorizados. Registre toda movimentação (quem retirou, quantidade, data e finalidade). O registro eletrônico facilita auditorias e rastreabilidade em caso de incidente.</div>
+            <span class="tip-norm">NR-20</span>
+            <span class="tip-norm">Lei 10.357/2001 – Produtos Químicos</span>
+            <span class="tip-severity sev-med">Atenção</span>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAFICOS PANEL -->
+  <div id="panel-graficos" class="panel">
+    <div class="panel-scroll">
+      <div style="padding:16px">
+        <div class="dash-title">Análise de Estoque</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Selecione um produto e tipo de gráfico</div>
+
+        <!-- Product selector (hidden - charts show all products) -->
+        <div class="form-field" style="display:none">
+          <label class="form-label">Produto</label>
+          <select class="form-select" id="chart-product-select" onchange="renderCharts()"></select>
+        </div>
+
+        <!-- Chart type tabs -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px" id="chart-type-tabs">
+          <button class="chip active" onclick="setChartType('compare',this)">Comparar estoque</button>
+          <button class="chip" onclick="setChartType('expiry',this)">Validades</button>
+        </div>
+
+        <!-- Chart canvas area -->
+        <div style="background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow-sm)">
+          <div id="chart-title" style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:14px"></div>
+          <canvas id="main-chart" style="width:100%;max-height:220px"></canvas>
+          <div id="chart-legend" style="margin-top:12px;font-size:11px;color:var(--text-muted)"></div>
+        </div>
+
+        <!-- Summary stats -->
+        <div id="chart-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT PANEL -->
+  <div id="panel-layout" class="panel">
+    <div class="panel-scroll">
+      <div style="padding:16px">
+        <div class="dash-title">Layout do Almoxarifado</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="font-size:12px;color:var(--text-muted)">Mapa de prateleiras do almoxarifado</div>
+          <div style="margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--text-secondary);font-family:'JetBrains Mono',monospace">10 m × 20 m</div>
+        </div>
+
+        <!-- Highlight info -->
+        <div id="layout-highlight-info" style="display:none;background:var(--accent-light);border:1px solid var(--accent-soft);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:8px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="layout-highlight-text"></span>
+        </div>
+
+        <!-- Legend -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:10px;color:var(--text-muted);align-items:center">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#d4e8da;border:1px solid #a8cdb4;border-radius:2px"></span>Prateleira</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#fde8c8;border:1px solid #f0a820;border-radius:2px"></span>Inflamáveis</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#2d5a3d;border-radius:2px"></span>Selecionada</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#e8e5e0;border:1px solid #ccc;border-radius:2px"></span>Entrada/Corredor</span>
+        </div>
+
+        <!-- Map container -->
+        <div style="background:#ffffff;border-radius:var(--r-md);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow-sm);overflow:auto">
+          <svg id="layout-svg" style="width:100%;display:block"></svg>
+        </div>
+
+        <!-- Product on this shelf -->
+        <div id="layout-shelf-products" style="display:none;margin-top:12px;background:var(--surface);border-radius:var(--r-md);border:1px solid var(--accent-soft);overflow:hidden">
+          <div style="padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border-light)" id="layout-shelf-title"></div>
+          <div id="layout-shelf-list" style="padding:4px 0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottombar">
+    <button class="nav-btn active" id="nav-estoque" onclick="gotoPanel('estoque')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span class="nav-label">Estoque</span>
+    </button>
+    <button class="nav-btn" id="nav-descarte" onclick="gotoPanel('descarte')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span class="nav-label">Descarte</span>
+    </button>
+    <button class="nav-btn" id="nav-seguranca" onclick="gotoPanel('seguranca')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="nav-label">Segurança</span>
+    </button>
+    <button class="nav-btn" id="nav-graficos" onclick="gotoPanel('graficos')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="nav-label">Gráficos</span>
+    </button>
+    <button class="nav-btn" id="nav-layout" onclick="gotoPanel('layout')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      <span class="nav-label">Layout</span>
+    </button>
+  </div>
+</div>
+
+<!-- PRODUCT PAGE -->
+<div id="product-page" style="display:none;position:fixed;inset:0;z-index:300;background:var(--bg);max-width:430px;margin:0 auto;overflow-y:auto;animation:slideUp .25s cubic-bezier(.22,1,.36,1)">
+  <!-- Page topbar -->
+  <div style="display:flex;align-items:center;gap:12px;padding:18px 16px 12px;background:var(--bg);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border-light)">
+    <button onclick="closeProductPage()" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;touch-action:manipulation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span style="font-size:14px;font-weight:600;color:var(--text-primary)" id="pp-topbar-title">Detalhe do Produto</span>
+  </div>
+
+  <div id="pp-content" style="padding:0 16px 24px"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:200">
+  <div class="modal-overlay" onclick="closeConfirmModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">Remover produto?</div>
+      <div class="modal-text">Tem certeza que deseja remover <span class="modal-product" id="confirm-product-name"></span> do estoque? Esta ação não pode ser desfeita.</div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeConfirmModal()">Cancelar</button>
+        <button class="modal-confirm" id="confirm-btn">Remover</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div id="export-modal" style="display:none;position:fixed;inset:0;z-index:200">
+  <div class="modal-overlay" onclick="closeExportModal()">
+    <div class="export-modal" onclick="event.stopPropagation()">
+      <div class="modal-title">Exportar Dados</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">Escolha o formato para exportar o estoque completo.</div>
+      <div class="export-options">
+        <button class="export-btn" onclick="exportCSV()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <div class="export-btn-label">CSV</div>
+          <div class="export-btn-sub">Excel, Google Sheets</div>
+        </button>
+        <button class="export-btn" onclick="exportPDF()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <div class="export-btn-label">PDF</div>
+          <div class="export-btn-sub">Relatório imprimível</div>
+        </button>
+      </div>
+      <button style="margin-top:14px;width:100%;padding:11px;background:none;border:1px solid var(--border);border-radius:var(--r-sm);font-family:'Sora',sans-serif;font-size:13px;color:var(--text-muted);cursor:pointer" onclick="closeExportModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// SPELL CORRECTION MAP
+const CORRECTIONS = {
+  'thinner': 'Thinner',
+  'solvente': 'solvente',
+  'eletronico': 'eletrônico', 'eletronicos': 'eletrônicos',
+  'quimico': 'químico', 'quimicos': 'químicos',
+  'inflamavel': 'inflamável', 'inflamaveis': 'inflamáveis',
+  'alimenticio': 'alimentício',
+  'embalagem': 'embalagem',
+  'reposicao': 'reposição',
+  'ferramenta': 'ferramenta', 'ferramentas': 'ferramentas',
+  'equipamento': 'equipamento', 'equipamentos': 'equipamentos',
+  'roteador': 'roteador',
+  'impressao': 'impressão',
+  'maquina': 'máquina',
+  'posicao': 'posição',
+};
+
+function correctSpelling(text) {
+  if (!text) return text;
+  return text.split(' ').map(word => {
+    const lower = word.toLowerCase();
+    return CORRECTIONS[lower] ? CORRECTIONS[lower] : word;
+  }).join(' ');
+}
+
+// CATEGORY MIGRATION MAP
+const CAT_MAP = {
+  'eletrônico': 'Equipamento', 'eletronico': 'Equipamento',
+  'mecânico': 'Ferramentas', 'mecanico': 'Ferramentas',
+  'químico': 'Químicos', 'quimico': 'Químicos',
+  'inflamável': 'Inflamável', 'inflamavel': 'Inflamável',
+  'alimentício': 'Alimentício', 'alimenticio': 'Alimentício',
+  'outros': 'Estoque',
+  'máquina de impressão': 'Equipamento',
+  'Thinner': 'Inflamável',
+};
+
+function migrateCategory(type, cat) {
+  const lower = (type || '').toLowerCase();
+  return CAT_MAP[lower] || CAT_MAP[(cat||'').toLowerCase()] || 'Estoque';
+}
+
+// INITIAL DATA (empty)
+let products = [];
+let withdrawals = [], openId = null, addOpen = false, withdrawOpen = false, menuOpen = false, activeFilter = 'Todos';
+let pendingDeleteId = null;
+
+// QR SVG (kept for detail view)
+function qrSVG(seed) {
+  const s = (seed.charCodeAt(0)||0) + (seed.charCodeAt(1)||0);
+  const cells = [];
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+    const v = (r===0||r===6||c===0||c===6||(r>=1&&r<=2&&c>=1&&c<=2)||(r>=4&&r<=5&&c>=4&&c<=5)||((r+c+s)%3===0));
+    if (v) cells.push(`<rect x="${c*8}" y="${r*8}" width="7" height="7" fill="white" rx="1"/>`);
+  }
+  return `<svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><rect width="56" height="56" fill="rgba(0,0,0,.2)" rx="6"/>${cells.join('')}</svg>`;
+}
+
+// CATEGORY ICON SVG
+function catIconSVG(cat, size=46) {
+  const icons = {
+    'Químicos': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5l-2 7h18l-2-7h-4"/><path d="M12 3v7"/><path d="M5 10c0 6 2 9 7 11 5-2 7-5 7-11"/></svg>`,
+    'Inflamável': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+    'Equipamento': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    'Alimentício': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`,
+    'Embalagem': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+    'Reposição': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.37"/></svg>`,
+    'Ferramentas': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+    'Estoque': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  };
+  return icons[cat] || icons['Estoque'];
+}
+
+// TOAST
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 2800);
+}
+
+// DASHBOARD
+function renderDashboard() {
+  const total = products.length;
+  const lowStock = products.filter(p => p.minQty != null && p.qty != null && p.qty <= p.minQty).length;
+  const today = new Date();
+  const soon = products.filter(p => {
+    if (!p.expiry) return false;
+    const exp = new Date(p.expiry);
+    const diff = (exp - today) / (1000*60*60*24);
+    return diff >= 0 && diff <= 30;
+  }).length;
+  const expired = products.filter(p => {
+    if (!p.expiry) return false;
+    return new Date(p.expiry) < today;
+  }).length;
+
+  document.getElementById('dashboard-grid').innerHTML = `
+    <div class="dash-card accent-bg">
+      <div class="dash-value">${total}</div>
+      <div class="dash-label">Produtos no estoque</div>
+    </div>
+    <div class="dash-card ${lowStock > 0 ? 'warn-bg' : ''}">
+      <div class="dash-value" style="${lowStock > 0 ? '' : 'color:var(--text-primary)'}">${lowStock}</div>
+      <div class="dash-label" style="${lowStock > 0 ? '' : 'color:var(--text-muted)'}">Nível de estoque baixo</div>
+      ${lowStock > 0 ? '<div class="dash-sub" style="color:var(--danger);font-size:10px">Reposição necessária</div>' : ''}
+    </div>
+    ${soon > 0 || expired > 0 ? `
+    <div class="dash-card full warn-bg">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="dash-value" style="font-size:22px;color:var(--danger)">${expired > 0 ? expired + ' vencido' + (expired > 1 ? 's' : '') : ''} ${soon > 0 ? soon + ' vencem em 30 dias' : ''}</div>
+          <div class="dash-label" style="color:var(--danger);margin-top:2px">Produtos próximos do vencimento</div>
+        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+    </div>` : ''}
+  `;
+}
+
+// RENDER LIST
+function renderList() {
+  const el = document.getElementById('product-list');
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+
+  let filtered = products;
+  if (activeFilter !== 'Todos') filtered = filtered.filter(p => p.cat === activeFilter);
+  if (query) filtered = filtered.filter(p =>
+    p.name.toLowerCase().includes(query) ||
+    p.code.toLowerCase().includes(query) ||
+    p.shelf.toLowerCase().includes(query) ||
+    (p.cat||'').toLowerCase().includes(query)
+  );
+
+  if (filtered.length === 0) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+        <div class="empty-title">${query ? 'Nenhum resultado' : 'Estoque vazio'}</div>
+        <div class="empty-sub">${query ? 'Tente outro termo de busca' : 'Adicione produtos com o botão +'}</div>
+      </div>`;
+    renderDashboard();
+    return;
+  }
+
+  const today = new Date();
+  el.innerHTML = filtered.map((p, i) => {
+    const isLow = p.minQty != null && p.qty != null && p.qty <= p.minQty;
+    const isExpired = p.expiry && new Date(p.expiry) < today;
+    const isSoon = p.expiry && !isExpired && (new Date(p.expiry) - today) / (1000*60*60*24) <= 30;
+    const isDanger = p.danger || isExpired;
+
+    return `
+    <div>
+      <div class="card${isDanger ? ' danger' : ''}" style="animation-delay:${i*0.05}s" onclick="openProductPage(${p.id})">
+        <div class="card-cat-row">
+          <span class="card-cat">${p.shelf}</span>
+          <span class="cat-badge">${p.cat}</span>
+        </div>
+        <div class="card-row">
+          <div style="flex:1;min-width:0">
+            <div class="card-code">${p.code}</div>
+            <div class="card-name">${p.name}</div>
+            ${p.qty != null ? `<span class="card-qty-badge${isLow ? ' low' : ''}">
+              ${isLow ? '⚠ ' : ''}${p.qty}${p.unit ? ' ' + p.unit : ''}${isLow ? ' — Nível de estoque baixo' : ''}
+            </span>` : ''}
+            ${isSoon ? `<span class="card-qty-badge low" style="margin-left:4px">Vence em breve</span>` : ''}
+            ${isExpired ? `<span class="card-qty-badge low">Vencido</span>` : ''}
+          </div>
+          <div class="qr" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.1);border-radius:10px;width:46px;height:46px">${catIconSVG(p.cat, 26)}</div>
+        </div>
+        <div style="margin-top:10px;font-size:9px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,0.4);text-align:right">OrganizaAe</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderDashboard();
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function renderWithdrawLog() {
+  const log = document.getElementById('withdraw-log');
+  const section = document.getElementById('withdraw-log-section');
+  if (withdrawals.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  log.innerHTML = withdrawals.slice().reverse().map((w, i) => `
+    <div class="withdraw-entry" style="animation-delay:${i*0.05}s">
+      <div class="we-dot"></div>
+      <div class="we-code">${w.code}</div>
+      <div class="we-info">
+        <div class="we-name">${w.name}</div>
+        <div class="we-qty">${w.qty} ${w.unit||'un'} retirado${w.qty>1?'s':''}${w.person?' · '+w.person:''}</div>
+      </div>
+      <div class="we-time">${w.time}</div>
+    </div>`).join('');
+}
+
+function toggleDetail(id) { openId = openId === id ? null : id; renderList(); }
+
+// PRODUCT PAGE
+function openProductPage(id) {
+  const p = products.find(pr => pr.id === id);
+  if (!p) return;
+  const today = new Date();
+  const isLow = p.minQty != null && p.qty != null && p.qty <= p.minQty;
+  const isExpired = p.expiry && new Date(p.expiry) < today;
+  const isDanger = p.danger || isExpired;
+
+  document.getElementById('pp-topbar-title').textContent = p.name;
+
+  document.getElementById('pp-content').innerHTML = `
+    <div style="margin-top:16px">
+      <!-- Header card -->
+      <div style="background:${isDanger ? 'var(--card-danger)' : 'var(--card-default)'};border-radius:var(--r-lg);padding:20px;margin-bottom:14px">
+        <div style="font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px">${p.cat}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:300;color:#fff;letter-spacing:-.03em;line-height:1">${p.code}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.04em;text-transform:uppercase;margin-top:4px">${p.name}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center">${catIconSVG(p.cat, 32)}</div>
+        </div>
+        <div style="margin-top:10px;font-size:9px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,0.35);text-align:right">OrganizaAe</div>
+      </div>
+
+      <!-- Details -->
+      <div style="background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-sm)">
+        <div style="padding:14px 16px 0;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)">Informações</div>
+        <div style="padding:0 16px">
+          <div class="detail-row"><span class="detail-label">Prateleira</span><span class="detail-value">${p.shelf}</span></div>
+          <div class="detail-row"><span class="detail-label">Categoria</span><span class="detail-value">${p.cat}</span></div>
+          <div class="detail-row"><span class="detail-label">Quantidade</span><span class="detail-value${isLow ? ' danger' : ''}">${p.qty != null ? p.qty + ' ' + (p.unit||'un') : '—'}${isLow ? ' · Nível de estoque baixo' : ''}</span></div>
+          ${p.minQty != null ? `<div class="detail-row"><span class="detail-label">Estoque mínimo</span><span class="detail-value">${p.minQty} ${p.unit||'un'}</span></div>` : ''}
+          ${p.expiry ? `<div class="detail-row"><span class="detail-label">Validade</span><span class="detail-value${isExpired ? ' danger' : ''}">${formatDate(p.expiry)}${isExpired ? ' — Vencido' : ''}</span></div>` : ''}
+          <div class="detail-row"><span class="detail-label">QR Code</span><span class="detail-value" style="font-family:'JetBrains Mono',monospace;font-size:11px">${p.qrCode||'—'}</span></div>
+        </div>
+      </div>
+
+      <!-- Mini layout map -->
+      ${p.shelf ? `<div style="background:#ffffff;border-radius:var(--r-md);border:1px solid var(--border);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-sm)">
+        <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)">Localização no mapa</div>
+          <div style="background:var(--accent);color:#fff;font-size:10px;font-weight:600;border-radius:6px;padding:3px 8px;letter-spacing:.04em">${p.shelf}</div>
+        </div>
+        <div style="padding:0 12px 12px">
+          <svg id="pp-mini-map" style="width:100%;display:block;border-radius:6px;background:#fff;border:1px solid #eee"></svg>
+        </div>
+        <div style="padding:8px 16px 12px;border-top:1px solid var(--border-light);display:flex;align-items:center;gap:14px;font-size:10px;color:var(--text-muted)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:10px;height:10px;background:#2d5a3d;border-radius:2px"></span>Prateleira selecionada</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:10px;height:10px;background:#e8f5ee;border:1px solid #b8d8c0;border-radius:2px"></span>Outras prateleiras</span>
+        </div>
+      </div>` : ''}
+
+      <!-- Actions -->
+      <button class="save-btn" style="background:var(--danger);margin-bottom:8px" onclick="closeProductPage();confirmRemove(${p.id})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:6px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Remover Produto
+      </button>
+    </div>`;
+
+  document.getElementById('product-page').style.display = 'block';
+  document.getElementById('product-page').scrollTop = 0;
+
+  // Render mini map after DOM update
+  if (p.shelf) {
+    setTimeout(() => renderMiniMap(p.shelf), 30);
+  }
+}
+
+function closeProductPage() {
+  document.getElementById('product-page').style.display = 'none';
+}
+
+function renderMiniMap(shelfCode) {
+  const svg = document.getElementById('pp-mini-map');
+  if (!svg) return;
+  const layout = LAYOUTS[layoutSize][layoutVariant];
+  if (!layout) return;
+  const CELL = 22;
+  const PAD = 6;
+  const W = layout.cols * CELL + PAD * 2;
+  const H = (layout.rows + 1) * CELL + PAD * 2;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.height = Math.min(H, 320) + 'px';
+  const cellMap = {};
+  layout.cells.forEach(cell => { cellMap[`${cell.c},${cell.r}`] = cell; });
+  let html = `<rect width="${W}" height="${H}" fill="#ffffff" rx="6"/>`;
+  html += `<rect x="${PAD}" y="${PAD}" width="${layout.cols*CELL}" height="${layout.rows*CELL}" fill="#f8f9fa" rx="3" stroke="#e8e5e0" stroke-width="0.5"/>`;
+  for (let r = 0; r < layout.rows; r++) {
+    for (let c = 0; c < layout.cols; c++) {
+      const cell = cellMap[`${c},${r}`];
+      const x = PAD + c * CELL;
+      const y = PAD + r * CELL;
+      if (!cell || cell.type === 'empty' || cell.type === 'corridor') continue;
+      const isHL = cell.code && cell.code.toUpperCase() === (shelfCode||'').toUpperCase();
+      if (cell.type === 'shelf') {
+        const fill = isHL ? '#2d5a3d' : '#e8f5ee';
+        const stroke = isHL ? '#1a3d28' : '#b8d8c0';
+        const tc = isHL ? '#fff' : '#2d5a3d';
+        html += `<rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" fill="${fill}" stroke="${stroke}" stroke-width="${isHL?2:0.8}" rx="2"/>`;
+        if (isHL) {
+          html += `<rect x="${x+2}" y="${y+2}" width="${CELL-4}" height="${CELL-4}" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1" rx="1"/>`;
+        }
+        html += `<text x="${x+CELL/2}" y="${y+CELL/2+2.5}" text-anchor="middle" font-size="${cell.code.length>3?5:6}" font-family="'JetBrains Mono',monospace" font-weight="${isHL?700:400}" fill="${tc}">${cell.code}</text>`;
+      } else if (cell.type === 'flam') {
+        html += `<rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" fill="#fff3e0" stroke="#f0c060" stroke-width="0.8" rx="2"/>`;
+        html += `<text x="${x+CELL/2}" y="${y+CELL/2+2}" text-anchor="middle" font-size="8" fill="#7a5c1e">🔥</text>`;
+      } else if (cell.type === 'door') {
+        const dy = PAD + layout.rows * CELL;
+        html += `<rect x="${x+1}" y="${dy+1}" width="${CELL-2}" height="${CELL-2}" fill="#1a1916" rx="2"/>`;
+        html += `<text x="${x+CELL/2}" y="${dy+CELL/2+2}" text-anchor="middle" font-size="4.5" font-family="'Sora',sans-serif" font-weight="600" fill="#fff">ENT.</text>`;
+      }
+    }
+  }
+  html += `<text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="5.5" font-family="'Sora',sans-serif" fill="#ccc9c2">10m × 20m</text>`;
+  svg.innerHTML = html;
+}
+
+// CHARTS
+let activeChartType = 'compare';
+let chartInstance = null;
+
+function setChartType(type, el) {
+  activeChartType = type;
+  document.querySelectorAll('#chart-type-tabs .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderCharts();
+}
+
+function initCharts() {
+  renderCharts();
+}
+
+function renderCharts() {
+  const selEl = document.getElementById('chart-product-select');
+  const canvas = document.getElementById('main-chart');
+  const titleEl = document.getElementById('chart-title');
+  const legendEl = document.getElementById('chart-legend');
+  const statsEl = document.getElementById('chart-stats');
+  const ctx = canvas.getContext('2d');
+
+  if (products.length === 0) {
+    titleEl.textContent = 'Nenhum produto cadastrado';
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    legendEl.textContent = 'Adicione produtos ao estoque para ver os gráficos.';
+    statsEl.innerHTML = '';
+    return;
+  }
+
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 220 * 2;
+  ctx.scale(2,2);
+  const W = canvas.offsetWidth/2, H = 110;
+  ctx.clearRect(0,0,W,H*2);
+
+  if (activeChartType === 'compare') {
+    titleEl.textContent = 'Estoque atual vs mínimo por produto';
+    const labels = products.map(pr => pr.code);
+    const names = products.map(pr => pr.name);
+    const qtys = products.map(pr => pr.qty||0);
+    const mins = products.map(pr => pr.minQty||0);
+    drawGroupedBar(ctx, W, H*2, labels, names, qtys, mins);
+    legendEl.innerHTML = '<span style="display:inline-block;width:10px;height:10px;background:#2d5a3d;border-radius:2px;margin-right:4px"></span>Quantidade atual &nbsp;&nbsp; <span style="display:inline-block;width:10px;height:10px;background:#e8c4c4;border:1px solid #c88;border-radius:2px;margin-right:4px"></span>Estoque mínimo';
+    statsEl.innerHTML = statCards([
+      {label:'Abaixo do mínimo', value:products.filter(pr=>pr.minQty!=null&&(pr.qty||0)<=pr.minQty).length.toString(), danger:products.some(pr=>pr.minQty!=null&&(pr.qty||0)<=pr.minQty)},
+      {label:'Estoque OK', value:products.filter(pr=>pr.minQty==null||(pr.qty||0)>pr.minQty).length.toString(), danger:false},
+      {label:'Total de produtos', value:products.length.toString(), danger:false},
+    ]);
+
+  } else if (activeChartType === 'expiry') {
+    titleEl.textContent = 'Produtos por situação de validade';
+    const today2 = new Date();
+    const expired = products.filter(pr=>pr.expiry&&new Date(pr.expiry)<today2).length;
+    const soon2 = products.filter(pr=>{if(!pr.expiry)return false;const d=(new Date(pr.expiry)-today2)/(86400000);return d>=0&&d<=30;}).length;
+    const ok = products.filter(pr=>!pr.expiry||(new Date(pr.expiry)-today2)/86400000>30).length;
+    drawPieChart(ctx, W, H*2, [
+      {label:'OK / Sem validade', value:ok, color:'#2d5a3d'},
+      {label:'Vence em 30 dias', value:soon2, color:'#c8a52e'},
+      {label:'Vencido', value:expired, color:'#8b2b2b'},
+    ]);
+    legendEl.innerHTML = `<span style="color:#2d5a3d">■</span> OK: ${ok} &nbsp; <span style="color:#c8a52e">■</span> Em breve: ${soon2} &nbsp; <span style="color:#8b2b2b">■</span> Vencido: ${expired}`;
+    statsEl.innerHTML = statCards([
+      {label:'Produtos OK', value:ok.toString(), danger:false},
+      {label:'Vencem em breve', value:soon2.toString(), danger:soon2>0},
+      {label:'Vencidos', value:expired.toString(), danger:expired>0},
+    ]);
+  }
+}
+
+function drawLineChart(ctx, W, H, data, color, minQty) {
+  const pad = {t:10,r:10,b:24,l:32};
+  const cw = W-pad.l-pad.r, ch = H-pad.t-pad.b;
+  const max = Math.max(...data, (minQty||0)+2, 1);
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = '#e8e5e0'; ctx.lineWidth = 0.5;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ch*(1-i/4);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W-pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#aaa89f'; ctx.font = '9px Sora,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max*i/4), pad.l-4, y+3);
+  }
+
+  // Min line
+  if (minQty != null) {
+    const my = pad.t + ch*(1 - minQty/max);
+    ctx.strokeStyle = '#e87070'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, my); ctx.lineTo(W-pad.r, my); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Area
+  const pts = data.map((v,i) => [pad.l + (i/(data.length-1))*cw, pad.t + ch*(1-v/max)]);
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], H-pad.b);
+  pts.forEach(([x,y]) => ctx.lineTo(x,y));
+  ctx.lineTo(pts[pts.length-1][0], H-pad.b);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H-pad.b);
+  grad.addColorStop(0, 'rgba(45,90,61,0.25)'); grad.addColorStop(1, 'rgba(45,90,61,0)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  pts.forEach(([x,y], i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.stroke();
+
+  // Last point
+  const [lx,ly] = pts[pts.length-1];
+  ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2);
+  ctx.fillStyle = color; ctx.fill();
+
+  // X labels
+  ctx.fillStyle = '#aaa89f'; ctx.textAlign = 'center'; ctx.font = '8px Sora,sans-serif';
+  ['D-29','D-14','D-7','Hoje'].forEach((l,i) => {
+    const xi = Math.round((i/3)*(data.length-1));
+    ctx.fillText(l, pts[xi][0], H-6);
+  });
+}
+
+function drawBarChart(ctx, W, H, labels, data, color) {
+  const pad = {t:10,r:10,b:24,l:32};
+  const cw = W-pad.l-pad.r, ch = H-pad.t-pad.b;
+  const max = Math.max(...data, 1);
+  const bw = cw/labels.length*0.55, gap = cw/labels.length;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = '#e8e5e0'; ctx.lineWidth = 0.5;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ch*(1-i/4);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillStyle='#aaa89f'; ctx.font='9px Sora,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max*i/4), pad.l-4, y+3);
+  }
+
+  data.forEach((v,i) => {
+    const x = pad.l + gap*i + gap/2 - bw/2;
+    const bh = (v/max)*ch;
+    const y = pad.t + ch - bh;
+    ctx.fillStyle = color + 'cc';
+    ctx.beginPath();
+    const r = 4;
+    ctx.moveTo(x+r,y); ctx.lineTo(x+bw-r,y);
+    ctx.arcTo(x+bw,y,x+bw,y+r,r); ctx.lineTo(x+bw,y+bh); ctx.lineTo(x,y+bh); ctx.arcTo(x,y+bh,x,y+bh-r,0); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+    ctx.fill();
+    ctx.fillStyle='#aaa89f'; ctx.textAlign='center'; ctx.font='8px Sora,sans-serif';
+    ctx.fillText(labels[i], pad.l + gap*i + gap/2, H-6);
+    ctx.fillStyle='#1a1916'; ctx.font='bold 9px Sora,sans-serif';
+    ctx.fillText(v, pad.l + gap*i + gap/2, y-3);
+  });
+}
+
+function drawGroupedBar(ctx, W, H, labels, names, qtys, mins) {
+  const pad = {t:24,r:10,b:36,l:36};
+  const cw = W-pad.l-pad.r, ch = H-pad.t-pad.b;
+  const max = Math.max(...qtys, ...mins, 1);
+  const n = labels.length;
+  const groupW = cw/Math.max(n,1);
+  const bw = Math.min(groupW*0.28, 22);
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  ctx.strokeStyle = '#e8e5e0'; ctx.lineWidth = 0.5;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ch*(1-i/4);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillStyle='#aaa89f'; ctx.font='8px Sora,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max*i/4), pad.l-4, y+3);
+  }
+
+  labels.forEach((l,i) => {
+    const cx = pad.l + groupW*i + groupW/2;
+    const isLow = mins[i]>0 && qtys[i] <= mins[i];
+
+    // Actual qty bar (verde)
+    const qh = (qtys[i]/max)*ch; const qy = pad.t+ch-qh;
+    ctx.fillStyle = isLow ? '#8b2b2bcc' : '#2d5a3dcc';
+    const r2 = 3;
+    ctx.beginPath();
+    if (qh > r2*2) {
+      ctx.moveTo(cx-bw-2+r2, qy); ctx.lineTo(cx-2-r2, qy);
+      ctx.arcTo(cx-2,qy, cx-2,qy+r2,r2); ctx.lineTo(cx-2,qy+qh); ctx.lineTo(cx-bw-2,qy+qh);
+      ctx.arcTo(cx-bw-2,qy+qh,cx-bw-2,qy+qh-r2,0); ctx.lineTo(cx-bw-2,qy+r2);
+      ctx.arcTo(cx-bw-2,qy,cx-bw-2+r2,qy,r2);
+    } else if (qh > 0) {
+      ctx.rect(cx-bw-2, qy, bw, qh);
+    }
+    ctx.closePath(); ctx.fill();
+
+    // Value label on qty bar
+    ctx.fillStyle = isLow ? '#8b2b2b' : '#1a1916';
+    ctx.font = 'bold 8px Sora,sans-serif'; ctx.textAlign='center';
+    if (qh > 0) ctx.fillText(qtys[i], cx-bw/2-2, qy-4);
+
+    // Min bar (vermelho claro)
+    if (mins[i] > 0) {
+      const mh = (mins[i]/max)*ch; const my2 = pad.t+ch-mh;
+      ctx.fillStyle = '#e8c4c4cc';
+      ctx.strokeStyle = '#c8888888'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.rect(cx+2, my2, bw, mh); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8b5050'; ctx.font='8px Sora,sans-serif';
+      if (mh > 0) ctx.fillText(mins[i], cx+bw/2+2, my2-4);
+    }
+
+    // Product code label
+    ctx.fillStyle='#1a1916'; ctx.font='bold 8px Sora,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(l, cx, H-22);
+
+    // Product name (truncated)
+    const shortName = (names[i]||'').length > 10 ? (names[i]||'').slice(0,9)+'…' : (names[i]||'');
+    ctx.fillStyle='#aaa89f'; ctx.font='7px Sora,sans-serif';
+    ctx.fillText(shortName, cx, H-12);
+  });
+}
+
+function drawPieChart(ctx, W, H, slices) {
+  const total = slices.reduce((a,s)=>a+s.value,0)||1;
+  const cx = W/2, cy = H/2-10, r = Math.min(W,H)/2-20;
+  ctx.clearRect(0,0,W,H);
+  let angle = -Math.PI/2;
+  slices.forEach(s => {
+    const sweep = (s.value/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,angle,angle+sweep); ctx.closePath();
+    ctx.fillStyle = s.color; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+    angle += sweep;
+  });
+  ctx.fillStyle='#fff'; ctx.font='bold 13px Sora,sans-serif'; ctx.textAlign='center';
+  ctx.fillText(total, cx, cy+5);
+  ctx.fillStyle='#aaa89f'; ctx.font='9px Sora,sans-serif';
+  ctx.fillText('total', cx, cy+18);
+}
+
+function statCards(stats) {
+  return stats.map(s => `
+    <div class="dash-card${s.danger ? ' warn-bg' : ''}">
+      <div class="dash-value" style="font-size:22px;${s.danger ? 'color:var(--danger)' : ''}">${s.value}</div>
+      <div class="dash-label" style="${s.danger ? 'color:var(--danger)' : ''}">${s.label}</div>
+    </div>`).join('');
+}
+
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById('dropdown').classList.toggle('open', menuOpen);
+}
+
+function setFilter(cat, el) {
+  activeFilter = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function gotoPanel(name) {
+  menuOpen = false;
+  document.getElementById('dropdown').classList.remove('open');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const titles = {estoque:'Estoque', descarte:'Descarte', seguranca:'Segurança', graficos:'Gráficos', layout:'Layout do Almoxarifado'};
+  document.getElementById('page-title').textContent = titles[name] || name;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  const isEstoque = name === 'estoque';
+  document.getElementById('plus-btn').style.display = isEstoque ? 'flex' : 'none';
+  document.getElementById('withdraw-btn').style.display = isEstoque ? 'flex' : 'none';
+  if (!isEstoque) {
+    addOpen = false; withdrawOpen = false;
+    document.getElementById('add-form').classList.remove('open');
+    document.getElementById('withdraw-form').classList.remove('open');
+    document.getElementById('plus-btn').classList.remove('open');
+    document.getElementById('withdraw-btn').classList.remove('open');
+  }
+  if (name === 'graficos') initCharts();
+  if (name === 'layout') initLayout();
+}
+
+function generateProductCode() {
+  const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code;
+  let attempts = 0;
+  do {
+    const l1 = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    const l2 = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    const n1 = Math.floor(Math.random() * 10);
+    const n2 = Math.floor(Math.random() * 10);
+    code = `${l1}${l2}${n1}${n2}`;
+    attempts++;
+  } while (products.find(p => p.code === code) && attempts < 100);
+  return code;
+}
+
+function toggleAdd() {
+  if (withdrawOpen) { withdrawOpen = false; document.getElementById('withdraw-form').classList.remove('open'); document.getElementById('withdraw-btn').classList.remove('open'); }
+  addOpen = !addOpen;
+  document.getElementById('add-form').classList.toggle('open', addOpen);
+  document.getElementById('plus-btn').classList.toggle('open', addOpen);
+  if (addOpen) {
+    document.getElementById('f-code').value = generateProductCode();
+    setTimeout(() => document.getElementById('f-name').focus(), 50);
+  }
+}
+
+function toggleWithdraw() {
+  if (addOpen) { addOpen = false; document.getElementById('add-form').classList.remove('open'); document.getElementById('plus-btn').classList.remove('open'); }
+  withdrawOpen = !withdrawOpen;
+  document.getElementById('withdraw-form').classList.toggle('open', withdrawOpen);
+  document.getElementById('withdraw-btn').classList.toggle('open', withdrawOpen);
+  if (withdrawOpen) setTimeout(() => document.getElementById('w-code').focus(), 50);
+}
+
+function onCatChange(sel) {
+  const warning = document.getElementById('flam-warning');
+  if (sel.value === 'Inflamável') {
+    warning.classList.add('show');
+  } else {
+    warning.classList.remove('show');
+  }
+}
+
+function saveProduct() {
+  const code = document.getElementById('f-code').value.trim().toUpperCase();
+  const shelf = document.getElementById('f-shelf').value.trim().toUpperCase();
+  const rawName = document.getElementById('f-name').value.trim();
+  const name = correctSpelling(rawName);
+  const cat = document.getElementById('f-type').value;
+  const expiry = document.getElementById('f-expiry').value || null;
+  const qty = parseInt(document.getElementById('f-qty').value) || 0;
+  const unit = document.getElementById('f-unit').value.trim() || 'un';
+  const minQty = parseInt(document.getElementById('f-minqty').value) || null;
+  const qrCode = document.getElementById('f-qr').value.trim();
+
+  if (!code || !shelf || !name) { showToast('Preencha prateleira e nome', 'error'); return; }
+  if (!qrCode) { showToast('Código QR é obrigatório', 'error'); document.getElementById('f-qr').focus(); return; }
+  if (products.find(p => p.code === code)) { showToast('Código já cadastrado: ' + code, 'error'); return; }
+
+  products.push({
+    id: Date.now(), code, shelf, name, cat, qrCode, expiry, qty, unit, minQty,
+    danger: cat === 'Inflamável' || cat === 'Químicos',
+  });
+
+  ['f-shelf','f-name','f-qr','f-qty','f-unit','f-minqty','f-expiry'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('flam-warning').classList.remove('show');
+  document.getElementById('f-type').selectedIndex = 0;
+  // Generate new code for next product
+  document.getElementById('f-code').value = generateProductCode();
+  addOpen = false;
+  document.getElementById('add-form').classList.remove('open');
+  document.getElementById('plus-btn').classList.remove('open');
+
+  if (name !== rawName) showToast(`"${rawName}" corrigido para "${name}" ✓`, 'success');
+  else showToast('Produto adicionado ✓', 'success');
+  renderList();
+}
+
+function saveWithdraw() {
+  const code = document.getElementById('w-code').value.trim().toUpperCase();
+  const qty = parseInt(document.getElementById('w-qty').value) || 0;
+  const person = document.getElementById('w-person').value.trim();
+  if (!code || qty < 1) { showToast('Informe código e quantidade', 'error'); return; }
+  const prod = products.find(p => p.code === code);
+  if (!prod) { showToast('Produto não encontrado: ' + code, 'error'); return; }
+  if (prod.qty != null && qty > prod.qty) { showToast('Quantidade insuficiente no estoque', 'error'); return; }
+  if (prod.qty != null) prod.qty = Math.max(0, prod.qty - qty);
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  withdrawals.push({code, name: prod.name, qty, unit: prod.unit||'un', person, time});
+  ['w-code','w-qty','w-person'].forEach(id => document.getElementById(id).value = '');
+  withdrawOpen = false;
+  document.getElementById('withdraw-form').classList.remove('open');
+  document.getElementById('withdraw-btn').classList.remove('open');
+  renderList();
+  renderWithdrawLog();
+  showToast(`Retirada de ${qty} ${prod.unit||'un'} registrada ✓`, 'success');
+}
+
+// CONFIRM REMOVE
+function confirmRemove(id) {
+  const prod = products.find(p => p.id === id);
+  if (!prod) return;
+  pendingDeleteId = id;
+  document.getElementById('confirm-product-name').textContent = `"${prod.name} (${prod.code})"`;
+  document.getElementById('confirm-modal').style.display = 'block';
+  document.getElementById('confirm-btn').onclick = () => {
+    products = products.filter(p => p.id !== pendingDeleteId);
+    openId = null;
+    closeConfirmModal();
+    renderList();
+    showToast('Produto removido', '');
+  };
+}
+
+function closeConfirmModal() {
+  document.getElementById('confirm-modal').style.display = 'none';
+  pendingDeleteId = null;
+}
+
+// EDIT QTY
+function editProduct(id) {
+  const prod = products.find(p => p.id === id);
+  if (!prod) return;
+  const newQty = prompt(`Nova quantidade para ${prod.name}:`, prod.qty ?? '');
+  if (newQty === null) return;
+  const qty = parseInt(newQty);
+  if (isNaN(qty) || qty < 0) { showToast('Quantidade inválida', 'error'); return; }
+  prod.qty = qty;
+  renderList();
+  showToast('Quantidade atualizada ✓', 'success');
+}
+
+// TIPS TOGGLE
+function toggleTip(card) {
+  const body = card.querySelector('.tip-body');
+  const arrow = card.querySelector('.tip-arrow');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.tip-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.tip-arrow').forEach(a => a.classList.remove('open'));
+  if (!isOpen) { body.classList.add('open'); arrow.classList.add('open'); }
+}
+
+// EXPORT
+function openExportModal() {
+  menuOpen = false;
+  document.getElementById('dropdown').classList.remove('open');
+  document.getElementById('export-modal').style.display = 'block';
+}
+function closeExportModal() {
+  document.getElementById('export-modal').style.display = 'none';
+}
+
+function exportCSV() {
+  const headers = ['Código','Nome','Categoria','Prateleira','Quantidade','Unidade','Mínimo','Validade','QR Code','Perigo'];
+  const rows = products.map(p => [
+    p.code, p.name, p.cat, p.shelf, p.qty ?? '', p.unit||'un', p.minQty ?? '', p.expiry||'', p.qrCode||'', p.danger ? 'Sim' : 'Não'
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `estoque_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  closeExportModal();
+  showToast('CSV exportado ✓', 'success');
+}
+
+function exportPDF() {
+  const now = new Date().toLocaleDateString('pt-BR');
+  const rows = products.map(p => `
+    <tr>
+      <td>${p.code}</td>
+      <td>${p.name}</td>
+      <td>${p.cat}</td>
+      <td>${p.shelf}</td>
+      <td>${p.qty ?? '—'} ${p.unit||''}</td>
+      <td>${p.expiry ? formatDate(p.expiry) : '—'}</td>
+    </tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Estoque</title>
+  <style>body{font-family:sans-serif;padding:24px;color:#222}h1{font-size:20px;margin-bottom:4px}p{color:#888;font-size:13px;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#2d5a3d;color:#fff;padding:10px 12px;text-align:left}td{padding:9px 12px;border-bottom:1px solid #eee}tr:nth-child(even) td{background:#f9f9f9}</style>
+  </head><body>
+  <h1>Relatório de Estoque</h1>
+  <p>Gerado em ${now} · ${products.length} produto(s)</p>
+  <table><thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th>Prateleira</th><th>Quantidade</th><th>Validade</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  </body></html>`;
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (w) w.onload = () => { w.print(); URL.revokeObjectURL(url); };
+  closeExportModal();
+  showToast('PDF gerado ✓', 'success');
+}
+
+document.addEventListener('click', function(e) {
+  if (menuOpen && !e.target.closest('.dropdown') && !e.target.closest('.menu-btn')) {
+    menuOpen = false;
+    document.getElementById('dropdown').classList.remove('open');
+  }
+});
+
+// ===================== LAYOUT DO ALMOXARIFADO =====================
+
+let layoutSize = 'P';
+let layoutVariant = 0;
+let layoutHighlightShelf = null;
+
+function highlightShelfInLayout(shelfCode) {
+  layoutHighlightShelf = shelfCode;
+  gotoPanel('layout');
+  setTimeout(() => renderLayout(), 80);
+}
+
+function setLayoutSize(size, el) {
+  layoutSize = size;
+  layoutVariant = 0;
+  layoutHighlightShelf = null;
+  document.querySelectorAll('#layout-size-tabs .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#layout-variant-tabs .chip').forEach((c,i) => {
+    c.classList.toggle('active', i === 0);
+  });
+  renderLayout();
+}
+
+function setLayoutVariant(idx, el) {
+  layoutVariant = idx;
+  layoutHighlightShelf = null;
+  document.querySelectorAll('#layout-variant-tabs .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLayout();
+}
+
+function initLayout() { renderLayout(); }
+
+const LAYOUTS = {
+  P: [
+    { label:'Pequeno — Linear', cols:7, rows:9, cells:[
+      {c:3,r:8,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6].map(c=>({c,r:7,type:'corridor'})),
+      ...[0,6].flatMap(c=>[0,1,2,3,4,5,6].map(r=>({c,r,type:'corridor'}))),
+      {c:1,r:0,type:'shelf',code:'A1'},{c:2,r:0,type:'shelf',code:'A2'},{c:3,r:0,type:'shelf',code:'A3'},{c:4,r:0,type:'shelf',code:'A4'},{c:5,r:0,type:'shelf',code:'A5'},
+      {c:1,r:1,type:'shelf',code:'B1'},{c:2,r:1,type:'shelf',code:'B2'},{c:3,r:1,type:'shelf',code:'B3'},{c:4,r:1,type:'shelf',code:'B4'},{c:5,r:1,type:'shelf',code:'B5'},
+      {c:1,r:2,type:'corridor'},{c:2,r:2,type:'corridor'},{c:3,r:2,type:'corridor'},{c:4,r:2,type:'corridor'},{c:5,r:2,type:'corridor'},
+      {c:1,r:3,type:'shelf',code:'C1'},{c:2,r:3,type:'shelf',code:'C2'},{c:3,r:3,type:'shelf',code:'C3'},{c:4,r:3,type:'shelf',code:'C4'},{c:5,r:3,type:'shelf',code:'C5'},
+      {c:1,r:4,type:'shelf',code:'D1'},{c:2,r:4,type:'shelf',code:'D2'},{c:3,r:4,type:'shelf',code:'D3'},{c:4,r:4,type:'shelf',code:'D4'},{c:5,r:4,type:'shelf',code:'D5'},
+      {c:1,r:5,type:'corridor'},{c:2,r:5,type:'corridor'},{c:3,r:5,type:'corridor'},{c:4,r:5,type:'corridor'},{c:5,r:5,type:'corridor'},
+      {c:1,r:6,type:'flam',code:'F1'},{c:2,r:6,type:'flam',code:'F2'},
+      {c:3,r:6,type:'corridor'},{c:4,r:6,type:'corridor'},{c:5,r:6,type:'corridor'},
+    ]},
+    { label:'Pequeno — U', cols:7, rows:9, cells:[
+      {c:3,r:8,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6].map(c=>({c,r:7,type:'corridor'})),
+      ...[3].flatMap(c=>[0,1,2,3,4,5,6].map(r=>({c,r,type:'corridor'}))),
+      {c:0,r:0,type:'shelf',code:'A1'},{c:1,r:0,type:'shelf',code:'A2'},{c:2,r:0,type:'shelf',code:'A3'},
+      {c:0,r:1,type:'shelf',code:'B1'},{c:1,r:1,type:'shelf',code:'B2'},{c:2,r:1,type:'shelf',code:'B3'},
+      {c:0,r:2,type:'corridor'},{c:1,r:2,type:'corridor'},{c:2,r:2,type:'corridor'},
+      {c:0,r:3,type:'shelf',code:'C1'},{c:1,r:3,type:'shelf',code:'C2'},{c:2,r:3,type:'shelf',code:'C3'},
+      {c:0,r:4,type:'shelf',code:'D1'},{c:1,r:4,type:'shelf',code:'D2'},{c:2,r:4,type:'shelf',code:'D3'},
+      {c:0,r:5,type:'corridor'},{c:1,r:5,type:'corridor'},{c:2,r:5,type:'corridor'},
+      {c:0,r:6,type:'flam',code:'F1'},{c:1,r:6,type:'flam',code:'F2'},{c:2,r:6,type:'corridor'},
+      {c:4,r:0,type:'shelf',code:'A4'},{c:5,r:0,type:'shelf',code:'A5'},{c:6,r:0,type:'shelf',code:'A6'},
+      {c:4,r:1,type:'shelf',code:'B4'},{c:5,r:1,type:'shelf',code:'B5'},{c:6,r:1,type:'shelf',code:'B6'},
+      {c:4,r:2,type:'corridor'},{c:5,r:2,type:'corridor'},{c:6,r:2,type:'corridor'},
+      {c:4,r:3,type:'shelf',code:'C4'},{c:5,r:3,type:'shelf',code:'C5'},{c:6,r:3,type:'shelf',code:'C6'},
+      {c:4,r:4,type:'shelf',code:'D4'},{c:5,r:4,type:'shelf',code:'D5'},{c:6,r:4,type:'shelf',code:'D6'},
+      {c:4,r:5,type:'corridor'},{c:5,r:5,type:'corridor'},{c:6,r:5,type:'corridor'},
+      {c:4,r:6,type:'corridor'},{c:5,r:6,type:'corridor'},{c:6,r:6,type:'corridor'},
+    ]},
+  ],
+  M: [
+    { label:'Médio — Grade', cols:10, rows:11, cells:[
+      {c:4,r:10,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6,7,8,9].map(c=>({c,r:9,type:'corridor'})),
+      ...[0,9].flatMap(c=>[0,1,2,3,4,5,6,7,8].map(r=>({c,r,type:'corridor'}))),
+      ...[1,2,3,4,5,6,7,8].map(c=>({c,r:4,type:'corridor'})),
+      {c:1,r:0,type:'shelf',code:'A1'},{c:2,r:0,type:'shelf',code:'A2'},{c:3,r:0,type:'shelf',code:'A3'},{c:4,r:0,type:'shelf',code:'A4'},
+      {c:1,r:1,type:'shelf',code:'B1'},{c:2,r:1,type:'shelf',code:'B2'},{c:3,r:1,type:'shelf',code:'B3'},{c:4,r:1,type:'shelf',code:'B4'},
+      {c:1,r:2,type:'shelf',code:'C1'},{c:2,r:2,type:'shelf',code:'C2'},{c:3,r:2,type:'shelf',code:'C3'},{c:4,r:2,type:'shelf',code:'C4'},
+      {c:1,r:3,type:'shelf',code:'D1'},{c:2,r:3,type:'shelf',code:'D2'},{c:3,r:3,type:'shelf',code:'D3'},{c:4,r:3,type:'shelf',code:'D4'},
+      {c:5,r:0,type:'shelf',code:'A5'},{c:6,r:0,type:'shelf',code:'A6'},{c:7,r:0,type:'shelf',code:'A7'},{c:8,r:0,type:'shelf',code:'A8'},
+      {c:5,r:1,type:'shelf',code:'B5'},{c:6,r:1,type:'shelf',code:'B6'},{c:7,r:1,type:'shelf',code:'B7'},{c:8,r:1,type:'shelf',code:'B8'},
+      {c:5,r:2,type:'shelf',code:'C5'},{c:6,r:2,type:'shelf',code:'C6'},{c:7,r:2,type:'shelf',code:'C7'},{c:8,r:2,type:'shelf',code:'C8'},
+      {c:5,r:3,type:'shelf',code:'D5'},{c:6,r:3,type:'shelf',code:'D6'},{c:7,r:3,type:'shelf',code:'D7'},{c:8,r:3,type:'shelf',code:'D8'},
+      {c:1,r:5,type:'shelf',code:'E1'},{c:2,r:5,type:'shelf',code:'E2'},{c:3,r:5,type:'shelf',code:'E3'},{c:4,r:5,type:'shelf',code:'E4'},
+      {c:1,r:6,type:'shelf',code:'F1'},{c:2,r:6,type:'shelf',code:'F2'},{c:3,r:6,type:'shelf',code:'F3'},{c:4,r:6,type:'shelf',code:'F4'},
+      {c:1,r:7,type:'shelf',code:'G1'},{c:2,r:7,type:'shelf',code:'G2'},{c:3,r:7,type:'shelf',code:'G3'},{c:4,r:7,type:'shelf',code:'G4'},
+      {c:1,r:8,type:'shelf',code:'H1'},{c:2,r:8,type:'shelf',code:'H2'},{c:3,r:8,type:'shelf',code:'H3'},{c:4,r:8,type:'shelf',code:'H4'},
+      {c:5,r:5,type:'flam',code:'FM1'},{c:6,r:5,type:'flam',code:'FM2'},{c:7,r:5,type:'flam',code:'FM3'},{c:8,r:5,type:'flam',code:'FM4'},
+      {c:5,r:6,type:'flam',code:'FM5'},{c:6,r:6,type:'flam',code:'FM6'},{c:7,r:6,type:'flam',code:'FM7'},{c:8,r:6,type:'flam',code:'FM8'},
+      {c:5,r:7,type:'corridor'},{c:6,r:7,type:'corridor'},{c:7,r:7,type:'corridor'},{c:8,r:7,type:'corridor'},
+      {c:5,r:8,type:'corridor'},{c:6,r:8,type:'corridor'},{c:7,r:8,type:'corridor'},{c:8,r:8,type:'corridor'},
+    ]},
+    { label:'Médio — Espinha', cols:10, rows:11, cells:[
+      {c:4,r:10,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6,7,8,9].map(c=>({c,r:9,type:'corridor'})),
+      ...[0,9].flatMap(c=>[0,1,2,3,4,5,6,7,8].map(r=>({c,r,type:'corridor'}))),
+      ...[0,1,2,3,4,5,6,7,8].flatMap(r=>[{c:4,r,type:'corridor'},{c:5,r,type:'corridor'}]),
+      {c:1,r:0,type:'shelf',code:'A1'},{c:2,r:0,type:'shelf',code:'A2'},{c:3,r:0,type:'shelf',code:'A3'},
+      {c:1,r:1,type:'corridor'},{c:2,r:1,type:'corridor'},{c:3,r:1,type:'corridor'},
+      {c:1,r:2,type:'shelf',code:'B1'},{c:2,r:2,type:'shelf',code:'B2'},{c:3,r:2,type:'shelf',code:'B3'},
+      {c:1,r:3,type:'corridor'},{c:2,r:3,type:'corridor'},{c:3,r:3,type:'corridor'},
+      {c:1,r:4,type:'shelf',code:'C1'},{c:2,r:4,type:'shelf',code:'C2'},{c:3,r:4,type:'shelf',code:'C3'},
+      {c:1,r:5,type:'corridor'},{c:2,r:5,type:'corridor'},{c:3,r:5,type:'corridor'},
+      {c:1,r:6,type:'shelf',code:'D1'},{c:2,r:6,type:'shelf',code:'D2'},{c:3,r:6,type:'shelf',code:'D3'},
+      {c:1,r:7,type:'corridor'},{c:2,r:7,type:'corridor'},{c:3,r:7,type:'corridor'},
+      {c:1,r:8,type:'flam',code:'F1'},{c:2,r:8,type:'flam',code:'F2'},{c:3,r:8,type:'flam',code:'F3'},
+      {c:6,r:0,type:'shelf',code:'A4'},{c:7,r:0,type:'shelf',code:'A5'},{c:8,r:0,type:'shelf',code:'A6'},
+      {c:6,r:1,type:'corridor'},{c:7,r:1,type:'corridor'},{c:8,r:1,type:'corridor'},
+      {c:6,r:2,type:'shelf',code:'B4'},{c:7,r:2,type:'shelf',code:'B5'},{c:8,r:2,type:'shelf',code:'B6'},
+      {c:6,r:3,type:'corridor'},{c:7,r:3,type:'corridor'},{c:8,r:3,type:'corridor'},
+      {c:6,r:4,type:'shelf',code:'C4'},{c:7,r:4,type:'shelf',code:'C5'},{c:8,r:4,type:'shelf',code:'C6'},
+      {c:6,r:5,type:'corridor'},{c:7,r:5,type:'corridor'},{c:8,r:5,type:'corridor'},
+      {c:6,r:6,type:'shelf',code:'D4'},{c:7,r:6,type:'shelf',code:'D5'},{c:8,r:6,type:'shelf',code:'D6'},
+      {c:6,r:7,type:'corridor'},{c:7,r:7,type:'corridor'},{c:8,r:7,type:'corridor'},
+      {c:6,r:8,type:'flam',code:'F4'},{c:7,r:8,type:'flam',code:'F5'},{c:8,r:8,type:'flam',code:'F6'},
+    ]},
+  ],
+  G: [
+    { label:'Grande — Grade Dupla', cols:13, rows:13, cells:[
+      {c:6,r:12,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6,7,8,9,10,11,12].map(c=>({c,r:11,type:'corridor'})),
+      ...[0,12].flatMap(c=>[0,1,2,3,4,5,6,7,8,9,10].map(r=>({c,r,type:'corridor'}))),
+      ...[0,1,2,3,4,5,6,7,8,9,10,11,12].map(c=>({c,r:5,type:'corridor'})),
+      {c:3,r:0,type:'corridor'},{c:3,r:1,type:'corridor'},{c:3,r:2,type:'corridor'},{c:3,r:3,type:'corridor'},{c:3,r:4,type:'corridor'},
+      {c:9,r:0,type:'corridor'},{c:9,r:1,type:'corridor'},{c:9,r:2,type:'corridor'},{c:9,r:3,type:'corridor'},{c:9,r:4,type:'corridor'},
+      {c:3,r:6,type:'corridor'},{c:3,r:7,type:'corridor'},{c:3,r:8,type:'corridor'},{c:3,r:9,type:'corridor'},{c:3,r:10,type:'corridor'},
+      {c:9,r:6,type:'corridor'},{c:9,r:7,type:'corridor'},{c:9,r:8,type:'corridor'},{c:9,r:9,type:'corridor'},{c:9,r:10,type:'corridor'},
+      {c:1,r:0,type:'shelf',code:'A1'},{c:2,r:0,type:'shelf',code:'A2'},{c:4,r:0,type:'shelf',code:'A3'},{c:5,r:0,type:'shelf',code:'A4'},{c:6,r:0,type:'shelf',code:'A5'},{c:7,r:0,type:'shelf',code:'A6'},{c:8,r:0,type:'shelf',code:'A7'},{c:10,r:0,type:'shelf',code:'A8'},{c:11,r:0,type:'shelf',code:'A9'},
+      {c:1,r:1,type:'shelf',code:'B1'},{c:2,r:1,type:'shelf',code:'B2'},{c:4,r:1,type:'shelf',code:'B3'},{c:5,r:1,type:'shelf',code:'B4'},{c:6,r:1,type:'shelf',code:'B5'},{c:7,r:1,type:'shelf',code:'B6'},{c:8,r:1,type:'shelf',code:'B7'},{c:10,r:1,type:'shelf',code:'B8'},{c:11,r:1,type:'shelf',code:'B9'},
+      {c:1,r:2,type:'shelf',code:'C1'},{c:2,r:2,type:'shelf',code:'C2'},{c:4,r:2,type:'shelf',code:'C3'},{c:5,r:2,type:'shelf',code:'C4'},{c:6,r:2,type:'shelf',code:'C5'},{c:7,r:2,type:'shelf',code:'C6'},{c:8,r:2,type:'shelf',code:'C7'},{c:10,r:2,type:'shelf',code:'C8'},{c:11,r:2,type:'shelf',code:'C9'},
+      {c:1,r:3,type:'shelf',code:'D1'},{c:2,r:3,type:'shelf',code:'D2'},{c:4,r:3,type:'shelf',code:'D3'},{c:5,r:3,type:'shelf',code:'D4'},{c:6,r:3,type:'shelf',code:'D5'},{c:7,r:3,type:'shelf',code:'D6'},{c:8,r:3,type:'shelf',code:'D7'},{c:10,r:3,type:'shelf',code:'D8'},{c:11,r:3,type:'shelf',code:'D9'},
+      {c:1,r:4,type:'shelf',code:'E1'},{c:2,r:4,type:'shelf',code:'E2'},{c:4,r:4,type:'shelf',code:'E3'},{c:5,r:4,type:'shelf',code:'E4'},{c:6,r:4,type:'shelf',code:'E5'},{c:7,r:4,type:'shelf',code:'E6'},{c:8,r:4,type:'shelf',code:'E7'},{c:10,r:4,type:'shelf',code:'E8'},{c:11,r:4,type:'shelf',code:'E9'},
+      {c:1,r:6,type:'shelf',code:'F1'},{c:2,r:6,type:'shelf',code:'F2'},{c:4,r:6,type:'shelf',code:'F3'},{c:5,r:6,type:'shelf',code:'F4'},{c:6,r:6,type:'shelf',code:'F5'},{c:7,r:6,type:'shelf',code:'F6'},{c:8,r:6,type:'shelf',code:'F7'},
+      {c:1,r:7,type:'shelf',code:'G1'},{c:2,r:7,type:'shelf',code:'G2'},{c:4,r:7,type:'shelf',code:'G3'},{c:5,r:7,type:'shelf',code:'G4'},{c:6,r:7,type:'shelf',code:'G5'},{c:7,r:7,type:'shelf',code:'G6'},{c:8,r:7,type:'shelf',code:'G7'},
+      {c:1,r:8,type:'shelf',code:'H1'},{c:2,r:8,type:'shelf',code:'H2'},{c:4,r:8,type:'shelf',code:'H3'},{c:5,r:8,type:'shelf',code:'H4'},{c:6,r:8,type:'shelf',code:'H5'},{c:7,r:8,type:'shelf',code:'H6'},{c:8,r:8,type:'shelf',code:'H7'},
+      {c:1,r:9,type:'shelf',code:'I1'},{c:2,r:9,type:'shelf',code:'I2'},{c:4,r:9,type:'shelf',code:'I3'},{c:5,r:9,type:'shelf',code:'I4'},{c:6,r:9,type:'shelf',code:'I5'},{c:7,r:9,type:'shelf',code:'I6'},{c:8,r:9,type:'shelf',code:'I7'},
+      {c:1,r:10,type:'shelf',code:'J1'},{c:2,r:10,type:'shelf',code:'J2'},{c:4,r:10,type:'corridor'},{c:5,r:10,type:'corridor'},{c:6,r:10,type:'corridor'},{c:7,r:10,type:'corridor'},{c:8,r:10,type:'corridor'},
+      {c:10,r:6,type:'flam',code:'FM1'},{c:11,r:6,type:'flam',code:'FM2'},{c:10,r:7,type:'flam',code:'FM3'},{c:11,r:7,type:'flam',code:'FM4'},
+      {c:10,r:8,type:'flam',code:'FM5'},{c:11,r:8,type:'flam',code:'FM6'},
+      {c:10,r:9,type:'corridor'},{c:11,r:9,type:'corridor'},{c:10,r:10,type:'corridor'},{c:11,r:10,type:'corridor'},
+    ]},
+    { label:'Grande — L', cols:13, rows:13, cells:[
+      {c:6,r:12,type:'door',label:'ENTRADA'},
+      ...[0,1,2,3,4,5,6,7,8,9,10,11,12].map(c=>({c,r:11,type:'corridor'})),
+      ...[0,12].flatMap(c=>[0,1,2,3,4,5,6,7,8,9,10].map(r=>({c,r,type:'corridor'}))),
+      ...[0,1,2,3,4,5,6,7,8,9,10].map(r=>({c:6,r,type:'corridor'})),
+      ...[0,1,2,3,4,5,6,7,8,9,10,11,12].map(c=>({c,r:5,type:'corridor'})),
+      {c:1,r:0,type:'shelf',code:'A1'},{c:2,r:0,type:'shelf',code:'A2'},{c:3,r:0,type:'shelf',code:'A3'},{c:4,r:0,type:'shelf',code:'A4'},{c:5,r:0,type:'shelf',code:'A5'},
+      {c:1,r:1,type:'shelf',code:'B1'},{c:2,r:1,type:'shelf',code:'B2'},{c:3,r:1,type:'shelf',code:'B3'},{c:4,r:1,type:'shelf',code:'B4'},{c:5,r:1,type:'shelf',code:'B5'},
+      {c:1,r:2,type:'shelf',code:'C1'},{c:2,r:2,type:'shelf',code:'C2'},{c:3,r:2,type:'shelf',code:'C3'},{c:4,r:2,type:'shelf',code:'C4'},{c:5,r:2,type:'shelf',code:'C5'},
+      {c:1,r:3,type:'shelf',code:'D1'},{c:2,r:3,type:'shelf',code:'D2'},{c:3,r:3,type:'shelf',code:'D3'},{c:4,r:3,type:'shelf',code:'D4'},{c:5,r:3,type:'shelf',code:'D5'},
+      {c:1,r:4,type:'shelf',code:'E1'},{c:2,r:4,type:'shelf',code:'E2'},{c:3,r:4,type:'shelf',code:'E3'},{c:4,r:4,type:'shelf',code:'E4'},{c:5,r:4,type:'shelf',code:'E5'},
+      {c:1,r:6,type:'shelf',code:'F1'},{c:2,r:6,type:'shelf',code:'F2'},{c:3,r:6,type:'shelf',code:'F3'},{c:4,r:6,type:'shelf',code:'F4'},{c:5,r:6,type:'shelf',code:'F5'},
+      {c:1,r:7,type:'shelf',code:'G1'},{c:2,r:7,type:'shelf',code:'G2'},{c:3,r:7,type:'shelf',code:'G3'},{c:4,r:7,type:'shelf',code:'G4'},{c:5,r:7,type:'shelf',code:'G5'},
+      {c:1,r:8,type:'shelf',code:'H1'},{c:2,r:8,type:'shelf',code:'H2'},{c:3,r:8,type:'shelf',code:'H3'},{c:4,r:8,type:'shelf',code:'H4'},{c:5,r:8,type:'shelf',code:'H5'},
+      {c:1,r:9,type:'shelf',code:'I1'},{c:2,r:9,type:'shelf',code:'I2'},{c:3,r:9,type:'shelf',code:'I3'},{c:4,r:9,type:'shelf',code:'I4'},{c:5,r:9,type:'shelf',code:'I5'},
+      {c:1,r:10,type:'flam',code:'FL1'},{c:2,r:10,type:'flam',code:'FL2'},{c:3,r:10,type:'flam',code:'FL3'},{c:4,r:10,type:'flam',code:'FL4'},{c:5,r:10,type:'flam',code:'FL5'},
+      {c:7,r:0,type:'shelf',code:'A6'},{c:8,r:0,type:'shelf',code:'A7'},{c:9,r:0,type:'shelf',code:'A8'},{c:10,r:0,type:'shelf',code:'A9'},{c:11,r:0,type:'shelf',code:'A10'},
+      {c:7,r:1,type:'shelf',code:'B6'},{c:8,r:1,type:'shelf',code:'B7'},{c:9,r:1,type:'shelf',code:'B8'},{c:10,r:1,type:'shelf',code:'B9'},{c:11,r:1,type:'shelf',code:'B10'},
+      {c:7,r:2,type:'shelf',code:'C6'},{c:8,r:2,type:'shelf',code:'C7'},{c:9,r:2,type:'shelf',code:'C8'},{c:10,r:2,type:'shelf',code:'C9'},{c:11,r:2,type:'shelf',code:'C10'},
+      {c:7,r:3,type:'shelf',code:'D6'},{c:8,r:3,type:'shelf',code:'D7'},{c:9,r:3,type:'shelf',code:'D8'},{c:10,r:3,type:'shelf',code:'D9'},{c:11,r:3,type:'shelf',code:'D10'},
+      {c:7,r:4,type:'shelf',code:'E6'},{c:8,r:4,type:'shelf',code:'E7'},{c:9,r:4,type:'shelf',code:'E8'},{c:10,r:4,type:'shelf',code:'E9'},{c:11,r:4,type:'shelf',code:'E10'},
+      ...[6,7,8,9,10].flatMap(r=>[{c:7,r,type:'corridor'},{c:8,r,type:'corridor'},{c:9,r,type:'corridor'},{c:10,r,type:'corridor'},{c:11,r,type:'corridor'}]),
+    ]},
+  ],
+};
+
+function renderLayout() {
+  const layout = LAYOUTS[layoutSize][layoutVariant];
+  if (!layout) return;
+  const svg = document.getElementById('layout-svg');
+  const CELL = 34;
+  const PAD = 12;
+  const METER_W = 10; // largura real em metros
+  const METER_H = 20; // comprimento real em metros
+  const W = layout.cols * CELL + PAD * 2;
+  const H = (layout.rows + 1) * CELL + PAD * 2;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.height = Math.min(H, 520) + 'px';
+
+  const cellMap = {};
+  layout.cells.forEach(cell => { cellMap[`${cell.c},${cell.r}`] = cell; });
+
+  // White background
+  let html = `<rect width="${W}" height="${H}" fill="#ffffff" rx="8"/>`;
+  html += `<rect x="${PAD}" y="${PAD}" width="${layout.cols*CELL}" height="${layout.rows*CELL}" fill="#f8f9fa" rx="4" stroke="#e8e5e0" stroke-width="1"/>`;
+
+  // Grid lines (subtle)
+  for (let c = 0; c <= layout.cols; c++) {
+    const x = PAD + c * CELL;
+    html += `<line x1="${x}" y1="${PAD}" x2="${x}" y2="${PAD + layout.rows*CELL}" stroke="#eeece8" stroke-width="0.5"/>`;
+  }
+  for (let r = 0; r <= layout.rows; r++) {
+    const y = PAD + r * CELL;
+    html += `<line x1="${PAD}" y1="${y}" x2="${PAD + layout.cols*CELL}" y2="${y}" stroke="#eeece8" stroke-width="0.5"/>`;
+  }
+
+  // Meter scale labels on X axis (top)
+  const meterStepX = layout.cols / METER_W;
+  for (let m = 0; m <= METER_W; m += 2) {
+    const x = PAD + m * meterStepX * CELL;
+    html += `<text x="${x}" y="${PAD - 3}" text-anchor="middle" font-size="7" font-family="'JetBrains Mono',monospace" fill="#bbb9b4">${m}m</text>`;
+    html += `<line x1="${x}" y1="${PAD}" x2="${x}" y2="${PAD + 5}" stroke="#ccc9c2" stroke-width="0.8"/>`;
+  }
+
+  // Meter scale labels on Y axis (left)
+  const meterStepY = layout.rows / METER_H;
+  for (let m = 0; m <= METER_H; m += 4) {
+    const y = PAD + m * meterStepY * CELL;
+    html += `<text x="${PAD - 3}" y="${y + 3}" text-anchor="end" font-size="7" font-family="'JetBrains Mono',monospace" fill="#bbb9b4">${m}m</text>`;
+  }
+
+  // Draw cells
+  for (let r = 0; r < layout.rows; r++) {
+    for (let c = 0; c < layout.cols; c++) {
+      const cell = cellMap[`${c},${r}`];
+      const x = PAD + c * CELL;
+      const y = PAD + r * CELL;
+      if (!cell || cell.type === 'empty' || cell.type === 'corridor') continue;
+
+      const isHL = layoutHighlightShelf && cell.code && cell.code.toUpperCase() === layoutHighlightShelf.toUpperCase();
+
+      if (cell.type === 'shelf') {
+        const fill = isHL ? '#2d5a3d' : '#e8f5ee';
+        const stroke = isHL ? '#1f4230' : '#b8d8c0';
+        const tc = isHL ? '#fff' : '#2d5a3d';
+        const sw = isHL ? 2.5 : 1;
+        html += `<g onclick="onLayoutCellClick('${cell.code}')" style="cursor:pointer">
+          <rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="3"/>
+          ${isHL ? `<rect x="${x+3}" y="${y+3}" width="${CELL-6}" height="${CELL-6}" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" rx="2"/>
+          <circle cx="${x+CELL/2}" cy="${y+CELL/2}" r="${CELL/2-3}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8"/>` : ''}
+          <text x="${x+CELL/2}" y="${y+CELL/2+3.5}" text-anchor="middle" font-size="${cell.code.length>3?7:8}" font-family="'JetBrains Mono',monospace" font-weight="${isHL?700:500}" fill="${tc}">${cell.code}</text>
+        </g>`;
+
+      } else if (cell.type === 'flam') {
+        const fill = isHL ? '#f0a820' : '#fff3e0';
+        const stroke = isHL ? '#c07810' : '#f0c060';
+        const tc = isHL ? '#fff' : '#7a5c1e';
+        html += `<g onclick="onLayoutCellClick('${cell.code}')" style="cursor:pointer">
+          <rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" fill="${fill}" stroke="${stroke}" stroke-width="${isHL?2:1}" rx="3"/>
+          <text x="${x+CELL/2}" y="${y+CELL/2-1}" text-anchor="middle" font-size="10" fill="${tc}">🔥</text>
+          <text x="${x+CELL/2}" y="${y+CELL/2+9}" text-anchor="middle" font-size="${cell.code.length>3?6:7}" font-family="'JetBrains Mono',monospace" font-weight="600" fill="${tc}">${cell.code}</text>
+        </g>`;
+
+      } else if (cell.type === 'door') {
+        const dy = PAD + layout.rows * CELL;
+        html += `<rect x="${x+2}" y="${dy+2}" width="${CELL-4}" height="${CELL-4}" fill="#1a1916" rx="3"/>
+          <text x="${x+CELL/2}" y="${dy+CELL/2+3.5}" text-anchor="middle" font-size="6.5" font-family="'Sora',sans-serif" font-weight="600" fill="#fff">${cell.label||'ENT.'}</text>`;
+      }
+    }
+  }
+
+  // Flammable zone label
+  const flamCells = layout.cells.filter(c=>c.type==='flam');
+  if (flamCells.length > 0) {
+    const minR = Math.min(...flamCells.map(c=>c.r));
+    const minC = Math.min(...flamCells.map(c=>c.c));
+    const fx = PAD + minC * CELL;
+    const fy = PAD + minR * CELL - 3;
+    html += `<text x="${fx+2}" y="${fy}" font-size="7" font-family="'Sora',sans-serif" font-weight="700" fill="#b07d1a">⚠ INFLAMÁVEIS</text>`;
+  }
+
+  // Dimension labels
+  html += `<text x="${PAD + layout.cols*CELL/2}" y="${H-2}" text-anchor="middle" font-size="8" font-family="'Sora',sans-serif" fill="#ccc9c2">largura: ${METER_W}m · comprimento: ${METER_H}m</text>`;
+
+  svg.innerHTML = html;
+
+  // Highlight banner
+  const infoEl = document.getElementById('layout-highlight-info');
+  const textEl = document.getElementById('layout-highlight-text');
+  if (layoutHighlightShelf) {
+    infoEl.style.display = 'flex';
+    const onShelf = products.filter(p => p.shelf && p.shelf.toUpperCase() === layoutHighlightShelf.toUpperCase());
+    textEl.textContent = onShelf.length > 0
+      ? `Prateleira ${layoutHighlightShelf} — ${onShelf.length} produto(s) aqui`
+      : `Prateleira ${layoutHighlightShelf} — nenhum produto cadastrado`;
+    renderShelfProducts(layoutHighlightShelf);
+  } else {
+    infoEl.style.display = 'none';
+    document.getElementById('layout-shelf-products').style.display = 'none';
+  }
+}
+
+function onLayoutCellClick(code) {
+  layoutHighlightShelf = (layoutHighlightShelf === code) ? null : code;
+  renderLayout();
+}
+
+function renderShelfProducts(shelfCode) {
+  const onShelf = products.filter(p => p.shelf && p.shelf.toUpperCase() === shelfCode.toUpperCase());
+  const wrap = document.getElementById('layout-shelf-products');
+  const list = document.getElementById('layout-shelf-list');
+  document.getElementById('layout-shelf-title').textContent = `Prateleira ${shelfCode}`;
+  wrap.style.display = 'block';
+  if (onShelf.length === 0) {
+    list.innerHTML = `<div style="padding:12px 14px;font-size:12px;color:var(--text-muted)">Nenhum produto cadastrado nesta prateleira.</div>`;
+    return;
+  }
+  list.innerHTML = onShelf.map(p => {
+    const isLow = p.minQty != null && p.qty != null && p.qty <= p.minQty;
+    return `<div onclick="openProductPage(${p.id})" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border-light);cursor:pointer;transition:background .12s" onmousedown="this.style.background='var(--surface2)'" onmouseup="this.style.background=''">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:300;color:var(--text-primary);min-width:44px">${p.code}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:1px">${p.cat} · ${p.qty != null ? p.qty+' '+(p.unit||'un') : '—'}${isLow?' · ⚠ baixo':''}</div>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+renderList();
+</script>
+</body>
+</html>
